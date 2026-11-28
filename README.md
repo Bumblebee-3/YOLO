@@ -100,7 +100,7 @@ Reboot, then pick **YOLO (Hyprland)** in SDDM.
 > | `dev` | git, ShellCheck, StyLua |
 > | `lower-ram-usage` | Removes QuickShell widgets from home screen; reduces ram usage by about 400-500mb. |
 
-Install headphone support with `./install.sh magicPods` (or add `magicPods` to your existing tier list). Pair headphones in Bluetooth settings; the Control Center then shows battery and ANC controls, and its settings button opens the full MagicPods UI. On supported AirPods, stem defaults are play/pause on either bud, previous/next on left/right double-press, and ANC cycling on long-press. Configure each bud and press in the Stem Press Actions section; triple-press defaults to no action.
+Install headphone support with `./install.sh magicPods` (or add `magicPods` to your existing tier list). Pair headphones in Bluetooth settings; the Control Center then shows battery and individual buttons for supported ANC modes, and its settings button opens the full MagicPods UI. On supported AirPods, stem defaults are play/pause on either bud, previous/next on left/right double-press, and ANC cycling on long-press. Configure each bud and press in the Stem Press Actions section; triple-press defaults to no action.
 
 Use `./install.sh lower-ram-usage` on a desktop or add it to your existing tiers. Reinstall without `lower-ram-usage` (for example, `./install.sh -r core touch`) to restore the widgets. The change takes effect at the next login. With `touch` enabled, the on-screen keyboard remains available from Waybar. Screen recording and touchscreen gestures still work. The SDDM login keyboard is separate from the QuickShell desktop keyboard and remains available at login.
 

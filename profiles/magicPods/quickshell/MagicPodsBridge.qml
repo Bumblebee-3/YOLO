@@ -9,6 +9,9 @@ Item {
 
     property var info: ({})
     property var animation: ({})
+    property var battery: ({})
+    property string batteryAddress: ""
+    property string batterySource: ""
     property var headphones: []
     property var bluetooth: ({})
     property var settings: ({})
@@ -54,6 +57,38 @@ Item {
     function refresh() {
         request("GetAll")
         request("GetSettingsAll")
+    }
+
+    function updateBattery(address, value, source) {
+        if (!address || !value || typeof value !== "object")
+            return
+
+        if (batteryAddress !== address) {
+            battery = ({})
+            batteryAddress = address
+            batterySource = ""
+        }
+        if (batterySource === "animation" && source === "info")
+            return
+
+        const updated = Object.assign({}, battery)
+        for (const key of ["single", "left", "right", "case"]) {
+            const item = value[key]
+            if (!item)
+                continue
+            const status = Number(item.status)
+            if (status === 0 || status === 1)
+                continue
+            if (status === 3 && Number(item.battery) === 0)
+                continue
+            updated[key] = item
+        }
+        if (value.readonly !== undefined)
+            updated.readonly = value.readonly
+
+        battery = updated
+        if (source === "animation" || batterySource !== "animation")
+            batterySource = source
     }
 
     function setCapability(address, name, selected) {
@@ -251,10 +286,15 @@ Item {
                         && data.defaultbluetooth === undefined)
                     handleStemState(info, data.info)
                 info = data.info
+                if (data.info.capabilities?.battery !== undefined)
+                    updateBattery(data.info.address, data.info.capabilities.battery, "info")
                 updateStemControl()
             }
-            if (data.animation !== undefined)
+            if (data.animation !== undefined) {
                 animation = data.animation
+                if (data.animation.battery !== undefined)
+                    updateBattery(data.animation.address, data.animation.battery, "animation")
+            }
             if (data.headphones !== undefined)
                 headphones = data.headphones
             if (data.defaultbluetooth !== undefined)

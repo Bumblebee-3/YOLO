@@ -5,3 +5,37 @@ index 5b3e844..3afe878 100644
 @@ -1 +1 @@
 -    }).listen(WEBSOCKET_PORT, LIBUS_LISTEN_EXCLUSIVE_PORT, [&](auto *listen_socket) {
 +    }).listen("127.0.0.1", WEBSOCKET_PORT, LIBUS_LISTEN_EXCLUSIVE_PORT, [&](auto *listen_socket) {
+diff --git a/src/device/capabilities/aap/AppAnimationCapability.cpp b/src/device/capabilities/aap/AppAnimationCapability.cpp
+--- a/src/device/capabilities/aap/AppAnimationCapability.cpp
++++ b/src/device/capabilities/aap/AppAnimationCapability.cpp
+@@ -78,2 +78,30 @@
+                             }
++                            else if (parsedData->animation == false && mac == ""){
++                                bool batteryChanged = false;
++                                for (const auto& current : parsedData->batteryData){
++                                    if (current.Status != DeviceBatteryStatus::Connected)
++                                        continue;
++                                    bool found = false;
++                                    if (cachedData.has_value()){
++                                        for (const auto& previous : cachedData->batteryData){
++                                            if (previous.Type != current.Type)
++                                                continue;
++                                            found = true;
++                                            if (previous.Status != DeviceBatteryStatus::Connected
++                                                    || previous.Battery != current.Battery
++                                                    || previous.IsCharging != current.IsCharging)
++                                                batteryChanged = true;
++                                            break;
++                                        }
++                                    }
++                                    if (!found || batteryChanged){
++                                        batteryChanged = true;
++                                        break;
++                                    }
++                                }
++                                if (batteryChanged){
++                                    cachedData = parsedData.value();
++                                    toFire = parsedData.value();
++                                }
++                            }
+                             else if (parsedData->animation == true && mac == adData.GetAddress()){

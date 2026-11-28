@@ -1,0 +1,7 @@
+# Visual Studio Code
+.vscode/
+build/
+
+# Docker builder
+docker_build/
+magicpodscore

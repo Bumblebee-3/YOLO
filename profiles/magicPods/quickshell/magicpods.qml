@@ -109,10 +109,7 @@ ShellRoot {
 
         function batteryText() {
             const info = bridge.info || {}
-            const capabilities = info.capabilities || {}
-            const animation = bridge.animation || {}
-            const animationBattery = animation.address === info.address ? animation.battery : null
-            const battery = capabilities.battery || animationBattery
+            const battery = bridge.batteryAddress === info.address ? bridge.battery : null
             if (!battery) return "No battery information reported"
             const parts = []
             for (const [label, key] of [["Left", "left"], ["Right", "right"], ["Case", "case"], ["Single", "single"]]) {
