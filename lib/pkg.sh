@@ -29,6 +29,19 @@ install_packages() {
     "$helper" -S --needed "${community[@]}"
 }
 
+build_magicpodscore() {
+    if ((plan)) || [[ -n $stage ]]; then
+        log "Build plan: compile MagicPodsCore with a loopback-only WebSocket listener."
+        return
+    fi
+    magicpods_build=$(mktemp -d)
+    cp "$repo/pkgs/magicPods/PKGBUILD" "$repo/pkgs/magicPods/magicpodscore-loopback.patch" "$magicpods_build/"
+    (
+        cd "$magicpods_build"
+        makepkg --syncdeps --cleanbuild --force --noconfirm --install
+    )
+}
+
 source_key() {
     (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) |
         sha256sum | cut -d' ' -f1

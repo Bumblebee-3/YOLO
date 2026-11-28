@@ -93,7 +93,7 @@ impl SwayosdWindow {
 		window.set_namespace(Some("swayosd"));
 
 		window.set_exclusive_zone(-1);
-		window.set_layer(gtk_layer_shell::Layer::Overlay);
+		window.set_layer(gtk_layer_shell::Layer::Bottom);
 		// Anchor to bottom edge for better reliability with rotated/transformed displays
 		window.set_anchor(gtk_layer_shell::Edge::Bottom, true);
 

@@ -11,13 +11,19 @@ while (($#)); do
         --stage) shift; [[ -n ${1:-} ]] || die 'Missing staging path'; stage=$(realpath -m -- "$1") ;;
         -h|--help) usage; exit ;;
         core) ;;
-        extra|dev|touch|hw-zenbook|lower-ram-usage) [[ " ${tiers[*]} " == *" $1 "* ]] || tiers+=("$1") ;;
+        extra|dev|touch|hw-zenbook|magicPods|lower-ram-usage) [[ " ${tiers[*]} " == *" $1 "* ]] || tiers+=("$1") ;;
         *) die "Unknown option or tier: $1" ;;
     esac
     shift
 done
 if [[ " ${tiers[*]} " == *" hw-zenbook "* && " ${tiers[*]} " != *" touch "* ]]; then tiers+=(touch); fi
 run="$(date -u +%Y%m%dT%H%M%S%NZ)-$$"
+battery_build='' magicpods_build=''
+cleanup_builds() {
+    [[ -z $battery_build ]] || rm -rf -- "$battery_build"
+    [[ -z $magicpods_build ]] || rm -rf -- "$magicpods_build"
+}
+trap cleanup_builds EXIT
 if (( ! plan )) && [[ -z $stage ]]; then
     (( EUID != 0 )) || die 'Run as the target desktop user with sudo access'
     [[ -f /etc/arch-release ]] || die 'YOLO targets Arch Linux'
@@ -26,10 +32,10 @@ if (( ! plan )) && [[ -z $stage ]]; then
 fi
 if (( ! restore_only )); then install_packages; fi
 if (( ! restore_only )); then
+    if [[ " ${tiers[*]} " == *" magicPods "* ]]; then build_magicpodscore; fi
     build_circle_search
     build_yolo_swayosd
 fi
-battery_build=''
 if (( plan )); then
     log "Build plan: reuse TahoeBattery when source, architecture and Qt match."
 else
@@ -40,7 +46,6 @@ else
         log "Reusing installed TahoeBattery."
     else
     battery_build=$(mktemp -d)
-    trap 'rm -rf -- "$battery_build"' EXIT
     cmake -S "$repo/plugins/TahoeBattery" -B "$battery_build" -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
     cmake --build "$battery_build"
     DESTDIR="$battery_build/image" cmake --install "$battery_build"

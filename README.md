@@ -88,7 +88,7 @@ git lfs pull
 Reboot, then pick **YOLO (Hyprland)** in SDDM.
 
 > [!TIP]
-> Want extras? Tiers stack: `./install.sh touch extra dev`
+> Want extras? Tiers stack: `./install.sh touch extra dev magicPods`
 >
 > | Tier | Adds |
 > |---|---|
@@ -96,8 +96,11 @@ Reboot, then pick **YOLO (Hyprland)** in SDDM.
 > | `touch` | Hyprgrass gestures and the desktop on-screen keyboard |
 > | `hw-zenbook` | Zenbook-only profile (Do not use unless you have ux3405CA spec ultra 9 285H, Has specialised power modes for this system, that could potentially break your laptop.) |
 > | `extra` | KDE Connect, scrcpy, Android tools |
+> | `magicPods` | MagicPodsCore backend, AirPods battery and ANC controls in Control Center, and a separate headphone settings UI |
 > | `dev` | git, ShellCheck, StyLua |
 > | `lower-ram-usage` | Removes QuickShell widgets from home screen; reduces ram usage by about 400-500mb. |
+
+Install headphone support with `./install.sh magicPods` (or add `magicPods` to your existing tier list). Pair headphones in Bluetooth settings; the Control Center then shows battery and ANC controls, and its settings button opens the full MagicPods UI. On supported AirPods, stem defaults are play/pause on either bud, previous/next on left/right double-press, and ANC cycling on long-press. Configure each bud and press in the Stem Press Actions section; triple-press defaults to no action.
 
 Use `./install.sh lower-ram-usage` on a desktop or add it to your existing tiers. Reinstall without `lower-ram-usage` (for example, `./install.sh -r core touch`) to restore the widgets. The change takes effect at the next login. With `touch` enabled, the on-screen keyboard remains available from Waybar. Screen recording and touchscreen gestures still work. The SDDM login keyboard is separate from the QuickShell desktop keyboard and remains available at login.
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=MagicPodsCore Bluetooth headphone backend
+
+[Service]
+ExecStart=/usr/bin/yolo-magicpodscore
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

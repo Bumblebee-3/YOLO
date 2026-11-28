@@ -21,6 +21,8 @@ WlrLayershell.namespace: "yolo-control"
 WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 readonly property string bin: Quickshell.env("HOME") + "/.local/bin/"
 readonly property string helper: bin + "yolo-control"
+property bool magicPodsEnabled: false
+readonly property var magicPods: magicPodsLoader.item
 readonly property color primary: pal.accent
 readonly property color secondary: pal.highlight
 readonly property color glass: Qt.rgba(1,1,1,0.12)
@@ -33,6 +35,35 @@ readonly property real ui: Math.max(0.8, Math.min(1, screen.height * 0.2 / 240))
 property string picker: ""
 property bool closing: false
 property var afterClose: null
+function magicPodsBatteryText() {
+const address = magicPods?.info?.address
+const animation = magicPods?.animation
+const animationBattery = animation?.address === address ? animation?.battery : null
+const battery = magicPods?.info?.capabilities?.battery ?? animationBattery
+if (!magicPods?.connected) return "Waiting for MagicPodsCore"
+if (!battery) return magicPods.info?.name ? "Battery unavailable" : "No headphones connected"
+const parts = []
+for (const [label, key] of [["L", "left"], ["R", "right"], ["CASE", "case"], ["ONE", "single"]]) {
+    const item = battery[key]
+    if (item && item.status !== 0 && item.battery >= 0)
+        parts.push(label + " " + item.battery + "%")
+}
+return parts.length ? parts.join("  ") : "Battery unavailable"
+}
+function magicPodsAncModes() {
+const options = Number(magicPods?.info?.capabilities?.anc?.options ?? 0)
+return [
+    { value: 1, label: "Off", icon: 0xf0013 },
+    { value: 2, label: "Transparency", icon: 0xf0599 },
+    { value: 4, label: "Adaptive", icon: 0xf0068 },
+    { value: 8, label: "Wind cancellation", icon: 0xf059d },
+    { value: 16, label: "Noise cancellation", icon: 0xf0a45 }
+].filter(mode => (options & mode.value) !== 0)
+}
+function magicPodsSelectedAncMode() {
+const selected = Number(magicPods?.info?.capabilities?.anc?.selected ?? 0)
+return magicPodsAncModes().find(mode => mode.value === selected) ?? null
+}
 function fmtTime(sec) {
 const s = Math.max(0, Math.floor(sec || 0))
 const m = Math.floor(s / 60)
@@ -52,6 +83,27 @@ if (!visible || closing) return
 closing = true
 panel.afterClose = afterClose || null
 closeTimer.start()
+}
+
+Process {
+id: magicPodsMarker
+command: ["test", "-f", Quickshell.env("HOME") + "/.config/yolo/magicPods"]
+running: true
+onExited: (exitCode) => {
+    if (exitCode === 0) magicPodsLoader.active = true
+}
+}
+Loader {
+id: magicPodsLoader
+active: false
+visible: false
+source: Qt.resolvedUrl("MagicPodsBridge.qml")
+onLoaded: {
+    item.handleStemPresses = true
+    item.updateStemControl()
+    panel.magicPodsEnabled = true
+}
+onStatusChanged: if (status === Loader.Error) console.warn("Control panel: failed to load MagicPods support")
 }
 
 Timer {
@@ -313,7 +365,7 @@ id: viewport
 anchors.fill: parent; anchors.margins: 16*panel.ui
 contentWidth: strip.width; contentHeight: height; clip: true
 RowLayout {
-id: strip; height: viewport.height; width: Math.max(viewport.width, 1190*panel.ui)
+id: strip; height: viewport.height; width: Math.max(viewport.width, 1338*panel.ui)
 spacing: 16*panel.ui
 ColumnLayout {
 Layout.fillWidth: true
@@ -422,6 +474,11 @@ opacity: 0.85
 }
 }
 }
+ColumnLayout {
+Layout.fillWidth: true
+Layout.minimumWidth: 340 * panel.ui
+Layout.preferredWidth: 340 * panel.ui
+spacing: 12 * panel.ui
 Grid {
 columns: 4; spacing: 15*panel.ui
 RadioTile {
@@ -512,6 +569,7 @@ glyph: active ? 0xf0581 : 0xf057e; onClicked: panel.sink.audio.muted = !active }
 SquareTile { label: "MUTE MIC"; enabled: !!panel.mic?.audio; active: panel.mic?.audio?.muted ?? false
 glyph: active ? 0xf036d : 0xf036c; onClicked: panel.mic.audio.muted = !active }
 }
+}
 ColumnLayout {
 Layout.fillWidth: true; Layout.preferredWidth: 270*panel.ui
 HSlider { label: "Brightness"; glyph: 0xf00e0; level: panel.brightness
@@ -523,12 +581,74 @@ enabled: !!panel.mic?.audio; level: panel.mic?.audio?.volume ?? 0; onClicked: v 
 }
 ColumnLayout {
 Layout.fillWidth: true
-Layout.preferredWidth: 260 * panel.ui
+Layout.minimumWidth: 320 * panel.ui
+Layout.preferredWidth: 320 * panel.ui
 Layout.alignment: Qt.AlignHCenter
 Layout.fillHeight: true
 spacing: 8 * panel.ui
 DeviceRow { Layout.fillWidth: true; output: true }
 DeviceRow { Layout.fillWidth: true; output: false }
+Rectangle {
+Layout.fillWidth: true
+Layout.preferredHeight: 66 * panel.ui
+visible: panel.magicPodsEnabled
+radius: 15
+color: Qt.alpha(pal.fg, 0.06)
+border.color: Qt.alpha(pal.fg, 0.14)
+RowLayout {
+anchors.fill: parent
+anchors.margins: 7 * panel.ui
+spacing: 7 * panel.ui
+ColumnLayout {
+Layout.fillWidth: true
+spacing: 2
+Caption { text: "HEADPHONE BATTERY"; font.pixelSize: 10 }
+Caption { Layout.fillWidth: true; text: panel.magicPodsBatteryText(); font.pixelSize: 11 }
+}
+Button {
+Layout.preferredWidth: 42 * panel.ui
+Layout.fillHeight: true
+enabled: panel.magicPodsAncModes().length > 1 && !!panel.magicPods?.info?.address
+Accessible.name: "Listening mode: " + (panel.magicPodsSelectedAncMode()?.label ?? "unavailable")
+ToolTip.visible: hovered
+ToolTip.text: panel.magicPodsSelectedAncMode()?.label ?? "ANC unavailable"
+background: Rectangle { radius: 12; color: panel.primary }
+contentItem: Text {
+text: panel.magicPodsSelectedAncMode()
+    ? String.fromCodePoint(panel.magicPodsSelectedAncMode().icon) : ""
+font.family: panel.icons
+font.pixelSize: 20 * panel.ui
+horizontalAlignment: Text.AlignHCenter
+verticalAlignment: Text.AlignVCenter
+color: panel.ink
+}
+onClicked: {
+    const modes = panel.magicPodsAncModes()
+    if (!modes.length || !panel.magicPods?.info?.address) return
+    const index = modes.findIndex(mode => mode.value === Number(panel.magicPods.info?.capabilities?.anc?.selected ?? 0))
+    const next = modes[(index + 1 + modes.length) % modes.length]
+    panel.magicPods.setCapability(panel.magicPods.info.address, "anc", next.value)
+}
+}
+Button {
+Layout.preferredWidth: 42 * panel.ui
+Layout.fillHeight: true
+Accessible.name: "Open headphone settings"
+ToolTip.visible: hovered
+ToolTip.text: "Headphone settings"
+background: Rectangle { radius: 12; color: panel.glass }
+contentItem: Text {
+text: String.fromCodePoint(0xf0493)
+font.family: panel.icons
+font.pixelSize: 20
+horizontalAlignment: Text.AlignHCenter
+verticalAlignment: Text.AlignVCenter
+color: pal.fg
+}
+onClicked: panel.closePanel(() => Quickshell.execDetached([panel.bin + "yolo-magicpods-ui"]))
+}
+}
+}
 }
 }
 }

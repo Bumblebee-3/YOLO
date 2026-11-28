@@ -12,4 +12,9 @@ hw-zenbook|system|profiles/hw-zenbook/zenbook-power-write|usr/local/libexec/zenb
 hw-zenbook|system|profiles/hw-zenbook/yolo-zenbook|etc/sudoers.d/yolo-zenbook
 touch|home|profiles/touch/osk.qml|.config/quickshell/osk.qml
 touch|home|profiles/touch/touch|.config/yolo/touch
+magicPods|home|profiles/magicPods/quickshell/MagicPodsBridge.qml|.config/quickshell/MagicPodsBridge.qml
+magicPods|home|profiles/magicPods/quickshell/magicpods.qml|.config/quickshell/magicpods.qml
+magicPods|home|profiles/magicPods/yolo-magicpodscore.service|.config/systemd/user/yolo-magicpodscore.service
+magicPods|home|profiles/magicPods/yolo-magicpods-ui|.local/bin/yolo-magicpods-ui
+magicPods|home|profiles/magicPods/enabled|.config/yolo/magicPods
 lower-ram-usage|home|profiles/lower-ram-usage/enabled|.config/yolo/lower-ram-usage

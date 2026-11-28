@@ -1,0 +1,10 @@
+bluez-libs
+cmake
+ffmpeg
+git
+libpulse
+ninja
+openssl
+qt6-websockets
+systemd-libs
+zlib

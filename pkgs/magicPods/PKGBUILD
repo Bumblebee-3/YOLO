@@ -1,0 +1,47 @@
+# Maintainer: Bumblebee-3
+pkgname=yolo-magicpodscore
+pkgver=2.0.12
+pkgrel=1
+pkgdesc="Loopback-only MagicPodsCore backend for YOLO"
+arch=('x86_64')
+url="https://github.com/steam3d/MagicPodsCore"
+license=('GPL-3.0-only')
+depends=(
+  'bluez-libs'
+  'ffmpeg'
+  'libpulse'
+  'openssl'
+  'systemd-libs'
+  'zlib'
+)
+makedepends=(
+  'cmake'
+  'git'
+  'ninja'
+)
+provides=('magicpodscore')
+source=(
+  "magicpodscore-$pkgver.tar.gz::https://github.com/steam3d/MagicPodsCore/archive/refs/tags/$pkgver.tar.gz"
+  'magicpodscore-loopback.patch'
+)
+sha256sums=(
+  'e070124a7acb8081d1d7b225f3c05c071061d5d7ce790d462d93a81c2fbe3c39'
+  '242005be7952fe142229bb12df72f29156cc7db89bc24bf74821ffa3a6febc51'
+)
+
+prepare() {
+  cd "MagicPodsCore-$pkgver"
+  patch --forward --strip=1 --input="$srcdir/magicpodscore-loopback.patch"
+}
+
+build() {
+  cd "MagicPodsCore-$pkgver"
+  cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -G Ninja
+  cmake --build build
+}
+
+package() {
+  cd "MagicPodsCore-$pkgver"
+  install -Dm755 build/magicpodscore "$pkgdir/usr/bin/yolo-magicpodscore"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

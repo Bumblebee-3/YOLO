@@ -16,6 +16,13 @@ sudo systemctl enable --force sddm.service
 sudo systemctl set-default graphical.target
 systemctl --user daemon-reload
 if [[ -e "$HOME/.config/yolo/touch" ]]; then systemctl --user enable ydotool.service; fi
+if [[ -e "$HOME/.config/yolo/magicPods" ]]; then
+    if command -v yolo-magicpodscore >/dev/null 2>&1; then
+        systemctl --user enable --now yolo-magicpodscore.service
+    else
+        echo "YOLO: Skipping MagicPodsCore service; its package is not installed."
+    fi
+fi
 # Preserve existing network management on installed desktops.
 if ! systemctl is-enabled --quiet iwd.service && ! systemctl is-enabled --quiet systemd-networkd.service; then
     sudo systemctl enable NetworkManager.service

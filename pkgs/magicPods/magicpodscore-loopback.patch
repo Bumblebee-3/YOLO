@@ -1,0 +1,7 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index 5b3e844..3afe878 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1 +1 @@
+-    }).listen(WEBSOCKET_PORT, LIBUS_LISTEN_EXCLUSIVE_PORT, [&](auto *listen_socket) {
++    }).listen("127.0.0.1", WEBSOCKET_PORT, LIBUS_LISTEN_EXCLUSIVE_PORT, [&](auto *listen_socket) {
