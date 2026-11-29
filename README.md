@@ -169,6 +169,19 @@ Press `Super + W` to open the picker. Static images live in `~/.config/yolo/wall
 
 Picking one regenerates the palette and re-themes Waybar, Rofi, SwayNC, Kitty, btop, Fastfetch, GTK 3/4, Qt 5/6, KDE, Hyprland borders, Hyprlock, SDDM, and Firefox (when [pywalfox](https://github.com/Frewacom/pywalfox) is installed).
 
+### Light and dark theme modes
+
+YOLO defaults to dark mode. Persist a light or dark wallpaper-driven theme with:
+
+```shell
+~/.local/bin/yolo-theme light
+~/.local/bin/yolo-theme dark
+~/.local/bin/yolo-theme toggle
+~/.local/bin/yolo-theme status
+```
+
+The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates all wallpaper-derived desktop and app themes from the currently selected wallpaper.
+
 ### Palette from a single image
 
 <div align="center">

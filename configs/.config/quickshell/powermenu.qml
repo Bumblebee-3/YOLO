@@ -153,7 +153,7 @@ ShellRoot {
                             text: String.fromCodePoint(card.act.glyph)
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 54
-                            color: card.active || card.fill > 0 ? card.tint : pal.fg
+                            color: card.active || card.fill > 0 ? card.tint : pal.overlayFg
                             Behavior on color { ColorAnimation { duration: 150 } }
                         }
 
@@ -163,7 +163,7 @@ ShellRoot {
                             text: card.act.name.toUpperCase()
                             font.family: "Orbitron"; font.pixelSize: 13; font.bold: true
                             font.letterSpacing: 1.5
-                            color: pal.fg
+                            color: pal.overlayFg
                         }
 
                         Text {
@@ -172,7 +172,7 @@ ShellRoot {
                             visible: card.act.hold
                             text: card.fill > 0 ? "KEEP HOLDING" : "HOLD"
                             font.family: "Orbitron"; font.pixelSize: 9; font.bold: true
-                            color: Qt.alpha(pal.fg, 0.5)
+                            color: Qt.alpha(pal.overlayFg, 0.5)
                         }
                     }
 
@@ -209,7 +209,7 @@ ShellRoot {
             text: "TAP TO LOCK OR SUSPEND  ·  HOLD TO CONFIRM  ·  ESC TO CLOSE"
             font.family: "Orbitron"; font.pixelSize: 10; font.bold: true
             font.letterSpacing: 1.2
-            color: Qt.alpha(pal.fg, 0.45)
+            color: Qt.alpha(pal.overlayFg, 0.45)
         }
     }
 }

@@ -34,14 +34,14 @@ ShellRoot {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.formatDateTime(clock.date, "dddd").toUpperCase().split("").join(" ")
-                color: pal.fg
+                color: pal.mode === "light" ? pal.overlayFg : pal.fg
                 font.family: win.weekdayFont
 		font.pixelSize: 87
 		//font.bold: true
 		font.kerning: false
 		font.letterSpacing: 0
 		style: Text.Outline
-		styleColor: pal.warn
+		styleColor: pal.mode === "light" ? "#C02B4055" : pal.warn
             }
 
             // 04 Nov 2026
@@ -49,24 +49,24 @@ ShellRoot {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Qt.formatDateTime(clock.date, "dd MMM yyyy")
-                color: pal.warn
+                color: pal.mode === "light" ? pal.overlayFg : pal.warn
                 font.family: "Iceland"
 		font.pixelSize: 46
                 font.bold: true
 		style : Text.Outline
-		styleColor: "#BFFFFFFF"
+		styleColor: pal.mode === "light" ? "#C02B4055" : "#BFFFFFFF"
 	    }
             // -  05:44 PM  -
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "-  " + Qt.formatDateTime(clock.date, "hh:mm AP") + "  -"
-                color: pal.fg
+                color: pal.mode === "light" ? pal.overlayFg : pal.fg
                 font.family: "Iceland"
 		font.pixelSize: 40
                 font.bold: true
 		style : Text.Outline
-		styleColor: pal.warn
+		styleColor: pal.mode === "light" ? "#C02B4055" : pal.warn
             }
         }
     }

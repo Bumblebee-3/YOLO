@@ -25,8 +25,9 @@ property bool magicPodsEnabled: false
 readonly property var magicPods: magicPodsLoader.item
 readonly property color primary: pal.accent
 readonly property color secondary: pal.highlight
-readonly property color glass: Qt.rgba(1,1,1,0.12)
+readonly property color glass: pal.mode === "light" ? Qt.rgba(0,0,0,0.05) : Qt.rgba(1,1,1,0.12)
 readonly property color ink: Qt.rgba(0,0,0,0.85)
+readonly property color textColor: pal.mode === "light" ? pal.fg : pal.overlayFg
 readonly property string icons: "JetBrainsMono Nerd Font"
 readonly property var sink: Pipewire.defaultAudioSink
 readonly property var mic: Pipewire.defaultAudioSource
@@ -140,12 +141,12 @@ Shortcut { sequence: "Escape"; onActivated: panel.closePanel() }
 MouseArea { anchors.fill: parent; onClicked: panel.closePanel() }
 component Card: Rectangle {
 radius: 15
-color: Qt.alpha(pal.fg, 0.065)
-border.color: Qt.alpha(pal.fg, 0.12)
+color: Qt.alpha(panel.textColor, 0.065)
+border.color: Qt.alpha(panel.textColor, 0.12)
 }
 component Caption: Text {
 font.family: "Orbitron"; font.letterSpacing: 1.5; font.pixelSize: 13; font.weight: Font.DemiBold
-color: pal.fg; elide: Text.ElideRight
+color: panel.textColor; elide: Text.ElideRight
 }
 component RoundButton: Button {
 id: tile
@@ -164,13 +165,13 @@ Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubi
 Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 background: Rectangle {
 radius: 15; color: tile.lit ? panel.primary : panel.glass
-border.color: tile.visualFocus ? panel.secondary : Qt.alpha(pal.fg, 0.13)
+border.color: tile.visualFocus ? panel.secondary : Qt.alpha(panel.textColor, 0.13)
 Behavior on color { ColorAnimation { duration: 145; easing.type: Easing.OutCubic } }
 }
 contentItem: Text {
 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
 font.family: panel.icons; font.pixelSize: Math.round(tile.diameter * 0.43)
-text: String.fromCodePoint(tile.glyph); color: tile.lit ? panel.ink : pal.fg
+text: String.fromCodePoint(tile.glyph); color: tile.lit ? panel.ink : panel.textColor
 }
 }
 component SquareTile: Button {
@@ -180,8 +181,8 @@ required property int glyph
 property string iconText: ""
 property bool active: false
 property color activeColor: panel.primary
-property color inactiveColor: pal.fg
-property color activeFill: Qt.alpha(pal.fg, 0.12)
+property color inactiveColor: panel.textColor
+property color activeFill: Qt.alpha(panel.textColor, 0.12)
 property bool tintWhenInactive: false
 property bool longPressEnabled: false
 property bool longPressTriggered: false
@@ -217,9 +218,9 @@ Behavior on opacity { NumberAnimation { duration: 140 } }
 }
 Rectangle {
 anchors.fill: parent; radius: 15
-color: tile.active ? tile.activeFill : Qt.alpha(pal.fg, 0.06)
+color: tile.active ? tile.activeFill : Qt.alpha(panel.textColor, 0.06)
 border.width: tile.active ? 2 : 1
-border.color: tile.active ? tile.activeColor : Qt.alpha(pal.fg, 0.14)
+border.color: tile.active ? tile.activeColor : Qt.alpha(panel.textColor, 0.14)
 Behavior on color { ColorAnimation { duration: 150 } }
 Behavior on border.color { ColorAnimation { duration: 150 } }
 }
@@ -257,7 +258,7 @@ property real dragged: 0
 readonly property real amount: Math.min(1, Math.max(0, touch.pressed ? dragged : level))
 signal clicked(real value)
 Layout.fillWidth: true; implicitHeight: 56*panel.ui; radius: 15
-color: Qt.alpha(pal.fg,0.06); border.color: Qt.alpha(pal.fg,0.14)
+color: Qt.alpha(panel.textColor,0.06); border.color: Qt.alpha(panel.textColor,0.14)
 opacity: active ? 1 : 0.45
 Accessible.name: label; Accessible.role: Accessible.Slider
 Item {
@@ -274,9 +275,9 @@ gradient: Gradient {
 Rectangle { id: shape; anchors.fill: parent; radius: 15; color: "white"; visible: false; layer.enabled: true }
 MultiEffect { anchors.fill: parent; source: sourceItem; maskEnabled: true; maskSource: shape }
 Text { x: 16; anchors.verticalCenter: parent.verticalCenter; font.family: panel.icons; font.pixelSize: 22
-text: String.fromCodePoint(pill.glyph); color: x+width/2 < pill.width * pill.amount ? panel.ink : pal.fg }
+text: String.fromCodePoint(pill.glyph); color: x+width/2 < pill.width * pill.amount ? panel.ink : panel.textColor }
 Caption { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-text: Math.round(pill.amount * 100)+"%"; color: x+width/2 < pill.width*pill.amount ? panel.ink : pal.fg }
+text: Math.round(pill.amount * 100)+"%"; color: x+width/2 < pill.width*pill.amount ? panel.ink : panel.textColor }
 MouseArea {
 id: touch; anchors.fill: parent; preventStealing: true
 function setAt(x) { pill.dragged = Math.max(0, Math.min(1,x/width)); pill.clicked(pill.dragged) }
@@ -326,7 +327,7 @@ background: Card { radius: 10 * panel.ui}
 contentItem: Caption {
 verticalAlignment: Text.AlignVCenter
 text: modelData.nickname || modelData.description || modelData.name
-color: modelData === row.node ? panel.primary : pal.fg
+color: modelData === row.node ? panel.primary : panel.textColor
 }
 onClicked: {
 if (row.output) Pipewire.preferredDefaultAudioSink = modelData
@@ -351,7 +352,7 @@ Card {
 id: surface
 anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
 height: Math.max(panel.screen.height*0.2, 256*panel.ui)
-radius: 15; color: Qt.tint(Qt.rgba(0,0,0,0.85), Qt.alpha(panel.primary,0.06))
+radius: 15; color: pal.mode === "light" ? "#F8FAFC" : Qt.tint(Qt.rgba(0,0,0,0.85), Qt.alpha(panel.primary,0.06))
 border.color: Qt.alpha(panel.primary,0.35)
 property bool ready: false
 Component.onCompleted: ready = true
@@ -384,7 +385,7 @@ Layout.preferredWidth: 84 * panel.ui
 Layout.preferredHeight: 84 * panel.ui
 radius: 15
 color: panel.glass
-Text { anchors.centerIn: parent; text: String.fromCodePoint(0xf0387); font.family: panel.icons; color: pal.fg }
+Text { anchors.centerIn: parent; text: String.fromCodePoint(0xf0387); font.family: panel.icons; color: panel.textColor }
 Image {
 anchors.fill: parent
 source: panel.player?.trackArtUrl ?? ""
@@ -444,7 +445,7 @@ Rectangle {
 Layout.fillWidth: true
 implicitHeight: 6 * panel.ui
 radius: 15
-color: Qt.alpha(pal.fg, 0.16)
+color: Qt.alpha(panel.textColor, 0.16)
 Rectangle {
 height: parent.height
 width: parent.width * seekRow.progress
@@ -598,8 +599,8 @@ Layout.fillWidth: true
 Layout.preferredHeight: 96 * panel.ui
 visible: panel.magicPodsEnabled && !!panel.magicPods?.info?.address
 radius: 15
-color: Qt.alpha(pal.fg, 0.06)
-border.color: Qt.alpha(pal.fg, 0.14)
+color: Qt.alpha(panel.textColor, 0.06)
+border.color: Qt.alpha(panel.textColor, 0.14)
 RowLayout {
 anchors.fill: parent
 anchors.margins: 7 * panel.ui
@@ -679,7 +680,7 @@ ColumnLayout {
                    font.pixelSize: 20 * panel.ui
                    horizontalAlignment: Text.AlignHCenter
                    verticalAlignment: Text.AlignVCenter
-                   color: pal.fg
+                   color: panel.textColor
                }
                onClicked: panel.closePanel(() => Quickshell.execDetached([panel.bin + "yolo-magicpods-ui"]))
            }

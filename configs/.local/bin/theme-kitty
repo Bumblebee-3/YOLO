@@ -34,9 +34,9 @@ accent2 = pal["accent2"]
 highlight = pal["highlight"]
 warn = pal["warn"]
 
-# Dark background tinted toward the wallpaper hue
-bg = hsv_color(accent, 0.55, 0.075)
-bg_light = mix(bg, accent, 0.12)
+# Background follows the selected desktop theme mode.
+bg = pal.get("bg", hsv_color(accent, 0.55, 0.075))
+bg_light = pal.get("surface", mix(bg, accent, 0.12))
 
 colors = {
     "foreground": fg,

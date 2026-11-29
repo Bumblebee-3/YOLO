@@ -68,7 +68,7 @@ ShellRoot {
             width: content.width + 2 * card.pad
             height: content.height + 2 * card.pad
             radius: 8
-            color: "#66000000"
+            color: pal.mode === "light" ? "#2A000000" : "#66000000"
         }
 
         Rectangle {
@@ -77,7 +77,7 @@ ShellRoot {
             width: content.width + 2 * card.pad
             height: content.height + 2 * card.pad
             radius: 8
-            color: "#66000000"
+            color: pal.mode === "light" ? "#2A000000" : "#66000000"
         }
 
         Row {
@@ -129,7 +129,7 @@ ShellRoot {
                     width: card.textWidth
                     elide: Text.ElideRight
                     text: card.player ? card.player.trackTitle : ""
-                    color: pal.fg
+                    color: pal.overlayFg
                     font.family: "Iceland"; font.pixelSize: 16; font.bold: true
                 }
                 Text {
@@ -151,7 +151,7 @@ ShellRoot {
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
                         text: card.fmt(card.pos)
-                        color: pal.fg
+                        color: pal.overlayFg
                         font.family: "Iceland"; font.pixelSize: 12; font.bold: true
                     }
 
@@ -160,7 +160,7 @@ ShellRoot {
                         height: 4
                         radius: 2
                         anchors.verticalCenter: parent.verticalCenter
-                        color: Qt.alpha(pal.fg, 0.2)
+                        color: Qt.alpha(pal.overlayFg, 0.2)
 
                         Rectangle {
                             width: parent.width * card.ratio
@@ -176,7 +176,7 @@ ShellRoot {
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignVCenter
                         text: card.fmt(card.len)
-                        color: pal.fg
+                        color: pal.overlayFg
                         font.family: "Orbitron"; font.pixelSize: 9; font.bold: true
                     }
                 }

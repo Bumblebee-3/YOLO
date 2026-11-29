@@ -57,16 +57,16 @@
 }
 
 window#waybar {
-    background: rgba(0, 0, 0, 0.75);
-    color: #ffffff;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: alpha(@wp_bg, 0.94);
+    color: @wp_fg;
+    border-top: 1px solid alpha(@wp_fg, 0.10);
 }
 
 /* ---- Left Modules ---- */
 
 #workspaces button {
     padding: 0 8px;
-    color: rgba(255, 255, 255, 0.4);
+    color: alpha(@wp_fg, 0.48);
     background: transparent;
     border-bottom: 2px solid transparent;
     transition: all 0.2s ease;
@@ -79,8 +79,8 @@ window#waybar {
 }
 
 #workspaces button:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+    color: @wp_fg;
+    background: alpha(@wp_fg, 0.10);
 }
 
 #cpu {
@@ -111,7 +111,7 @@ window#waybar {
 /* ---- Center - Clock ---- */
 
 #clock {
-    color: #ffffff;
+    color: @wp_fg;
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 1px;

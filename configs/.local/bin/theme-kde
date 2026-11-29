@@ -37,11 +37,11 @@ accent2 = pal["accent2"]
 highlight = pal["highlight"]
 success = pal["warn"]
 
-bg = dark(accent)
-surface = mix(bg, fg, 0.065)
-raised = mix(bg, fg, 0.12)
-muted = mix(fg, bg, 0.45)
-selection_fg = bg
+bg = pal.get("bg", dark(accent))
+surface = pal.get("surface", mix(bg, fg, 0.065))
+raised = pal.get("raised", mix(bg, fg, 0.12))
+muted = pal.get("muted", mix(fg, bg, 0.45))
+selection_fg = bg if pal.get("mode", "dark") == "dark" else "#ffffff"
 
 cfg = configparser.ConfigParser(interpolation=None)
 cfg.optionxform = str

@@ -50,7 +50,7 @@ accent = pal["accent"]
 highlight = pal["highlight"]
 fg = pal["fg"]
 warn = pal["warn"]
-bg = dark_color(accent)
+bg = pal.get("bg", dark_color(accent))
 
 values = {
     "@YOLO_HOME@": str(home),

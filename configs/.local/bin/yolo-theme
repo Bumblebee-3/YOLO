@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE_DIR="$HOME/.config/yolo"
+MODE_FILE="$MODE_DIR/theme-mode"
+LAST_FILE="$HOME/.cache/wallswitch/last"
+CURRENT_FILE="$HOME/.cache/wallpalette/current_wallpaper"
+
+mkdir -p "$MODE_DIR"
+
+requested="${1:-toggle}"
+current="dark"
+[[ ! -f "$MODE_FILE" ]] || current=$(tr '[:upper:]' '[:lower:]' <"$MODE_FILE" | tr -d '[:space:]')
+case "$requested" in
+    dark|light)
+        mode="$requested"
+        ;;
+    toggle)
+        if [[ "$current" == light ]]; then mode=dark; else mode=light; fi
+        ;;
+    status|get)
+        printf '%s\n' "$current"
+        exit 0
+        ;;
+    *)
+        printf 'usage: yolo-theme [dark|light|toggle|status]\n' >&2
+        exit 2
+        ;;
+esac
+
+printf '%s\n' "$mode" >"$MODE_FILE"
+
+wall=""
+[[ ! -f "$LAST_FILE" ]] || wall=$(cat "$LAST_FILE")
+[[ -f "$wall" ]] || [[ ! -f "$CURRENT_FILE" ]] || wall=$(cat "$CURRENT_FILE")
+[[ -f "$wall" ]] || wall="$MODE_DIR/wallpapers/oledwall/outer-space.jpg"
+
+if [[ -f "$wall" ]]; then
+    "$HOME/.local/bin/wall-theme" "$wall"
+fi
+
+printf '%s\n' "$mode"

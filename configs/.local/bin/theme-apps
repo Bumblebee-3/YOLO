@@ -42,17 +42,17 @@ accent2 = pal["accent2"]
 highlight = pal["highlight"]
 success = pal["warn"]
 
-bg = dark(accent, 0.65, 0.09)
-surface = mix(bg, fg, 0.065)
-raised = mix(bg, fg, 0.12)
-input_bg = mix(bg, "#000000", 0.24)
+bg = pal.get("bg", dark(accent, 0.65, 0.09))
+surface = pal.get("surface", mix(bg, fg, 0.065))
+raised = pal.get("raised", mix(bg, fg, 0.12))
+input_bg = pal.get("surface", mix(bg, "#000000", 0.24))
 hover = mix(surface, accent, 0.20)
 border = mix(surface, accent2, 0.35)
 muted = mix(fg, bg, 0.43)
 disabled = mix(fg, bg, 0.62)
 
-# Dark text for bright selected backgrounds
-selection_text = bg
+# Use a light or dark foreground depending on the active mode.
+selection_text = bg if pal.get("mode", "dark") == "dark" else "#ffffff"
 
 # Qt QPalette roles in qt6ct's 21-color order:
 # WindowText, Button, Light, Midlight, Dark, Mid,

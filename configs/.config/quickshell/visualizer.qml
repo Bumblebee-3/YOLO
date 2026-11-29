@@ -15,7 +15,7 @@ ShellRoot {
         property int barSpacing: 3
         property int maxHeight: 48
         property int bottomOffset: 34      // sit just above waybar (32px) - raise/lower to taste
-        property real barOpacity: 0.4
+        readonly property real barOpacity: pal.mode === "light" ? 0.8 : 0.4
         property bool onlyWhilePlaying: true
         // --------------------
 

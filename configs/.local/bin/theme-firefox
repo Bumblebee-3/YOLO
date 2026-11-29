@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import colorsys
+import configparser
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,20 +22,100 @@ def dark(hexcolor, value):
         *(round(c * 255) for c in rgb)
     )
 
+def firefox_profile():
+    for profiles_ini in (
+        HOME / ".config/mozilla/firefox/profiles.ini",
+        HOME / ".mozilla/firefox/profiles.ini",
+    ):
+        if not profiles_ini.is_file():
+            continue
+
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(profiles_ini)
+        sections = [
+            section for section in config.sections()
+            if section.startswith("Install") and config.has_option(section, "Default")
+        ]
+        sections.extend(
+            section for section in config.sections()
+            if section.startswith("Profile")
+            and config.get(section, "Default", fallback="0") == "1"
+        )
+
+        for section in sections:
+            if section.startswith("Install"):
+                profile_path = config.get(section, "Default")
+                relative = True
+            else:
+                profile_path = config.get(section, "Path")
+                relative = config.get(section, "IsRelative", fallback="1") == "1"
+            profile = Path(profile_path).expanduser()
+            if relative:
+                profile = profiles_ini.parent / profile
+            if profile.is_dir():
+                return profile
+
+    raise FileNotFoundError("Could not locate the active Firefox profile")
+
+def update_user_chrome(light_mode):
+    profile = firefox_profile()
+    chrome_dir = profile / "chrome"
+    chrome_dir.mkdir(parents=True, exist_ok=True)
+    stylesheet = chrome_dir / "userChrome.css"
+    existing = stylesheet.read_text() if stylesheet.exists() else ""
+    start = "/* YOLO Firefox text colors: start */"
+    end = "/* YOLO Firefox text colors: end */"
+    rules = ""
+    if light_mode:
+        rules = """#TabsToolbar .tabbrowser-tab .tab-label,
+#TabsToolbar .tabbrowser-tab .tab-text,
+#urlbar #urlbar-input,
+#urlbar .urlbarView-row,
+#urlbar .urlbarView-title,
+#urlbar .urlbarView-url {
+    color: #202124 !important;
+}"""
+    managed = f"{start}\n{rules}\n{end}"
+
+    if start in existing or end in existing:
+        if start not in existing or end not in existing:
+            raise ValueError("Incomplete YOLO Firefox userChrome block")
+        before, remainder = existing.split(start, 1)
+        _, after = remainder.split(end, 1)
+        updated = f"{before}{managed}{after}"
+    else:
+        updated = f"{existing.rstrip()}\n\n{managed}\n" if existing else f"{managed}\n"
+    stylesheet.write_text(updated)
+
+    user_js = profile / "user.js"
+    prefs = user_js.read_text() if user_js.exists() else ""
+    pref = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+    pref_pattern = re.compile(
+        r'user_pref\(\s*["\']toolkit\.legacyUserProfileCustomizations\.stylesheets["\']\s*,\s*(?:true|false)\s*\)\s*;'
+    )
+    if pref_pattern.search(prefs):
+        prefs = pref_pattern.sub(pref, prefs)
+    else:
+        prefs = f"{prefs.rstrip()}\n{pref}\n" if prefs else f"{pref}\n"
+    user_js.write_text(prefs)
+
 accent = pal["accent"]
 secondary = pal["highlight"]
 fg = pal["fg"]
-bg = dark(accent, 0.09)
+bg = pal.get("bg", dark(accent, 0.09))
+light_mode = pal.get("mode") == "light"
+base = fg if light_mode else bg
+text = fg
 
 colors = {
-    "color0": bg,
+    "color0": base,
     "color1": accent,
     "color2": pal["accent2"],
     "color3": secondary,
     "color4": accent,
     "color5": secondary,
     "color6": pal["warn"],
-    "color7": fg,
+    "color7": bg if light_mode else fg,
     "color8": dark(accent, 0.18),
     "color9": accent,
     "color10": pal["accent2"],
@@ -41,15 +123,15 @@ colors = {
     "color12": accent,
     "color13": secondary,
     "color14": pal["warn"],
-    "color15": fg,
+    "color15": text,
 }
 
 data = {
     "wallpaper": sys.argv[1] if len(sys.argv) > 1 else (HOME / ".cache/wallpalette/current_wallpaper").read_text().strip(),
     "alpha": "100",
     "special": {
-        "background": bg,
-        "foreground": fg,
+        "background": base,
+        "foreground": text,
         "cursor": accent,
     },
     "colors": colors,
@@ -63,9 +145,8 @@ DEST.write_text(json.dumps(data, indent=2) + "\n")
     "\n".join(colors[f"color{i}"] for i in range(16)) + "\n"
 )
 
-subprocess.run(
-    ["pywalfox", "update"],
-    check=True
-)
+update_user_chrome(light_mode)
+subprocess.run(["pywalfox", "light" if light_mode else "dark"], check=True)
+subprocess.run(["pywalfox", "update"], check=True)
 
 print("Firefox wallpaper theme updated.")

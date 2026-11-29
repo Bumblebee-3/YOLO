@@ -12,7 +12,7 @@ def hexc(h, s, v):
     r, g, b = colorsys.hsv_to_rgb(h % 1.0, s, v)
     return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
 
-def wallpaper_palette(path):
+def wallpaper_palette(path, mode="dark"):
     size = 128
     raw = subprocess.run(
         ["magick", path + "[0]", "-colorspace", "sRGB", "-background", "black",
@@ -62,9 +62,57 @@ def wallpaper_palette(path):
                 high = lightness
         return "#%02x%02x%02x" % tuple(round(v * 255) for v in rgb)
 
-    return dict(fg=tone(primary, 0.90, 0.30), accent=tone(primary, 0.42, 1.0),
-                accent2=tone(primary, 0.24, 0.90), highlight=tone(highlight, 0.55, 0.98),
-                warn=tone(emphasis, 0.48, 1.0))
+    if mode == "light":
+        palette = dict(
+            fg=tone(primary, 0.12, 0.30),
+            accent=tone(primary, 0.38, 1.0),
+            accent2=tone(primary, 0.30, 0.90),
+            highlight=tone(highlight, 0.34, 0.98),
+            warn=tone(emphasis, 0.40, 1.0),
+        )
+        _, hue, _ = primary
+        bg_rgb = colorsys.hls_to_rgb(hue, 0.94, 0.07)
+        bg = "#%02x%02x%02x" % tuple(round(v * 255) for v in bg_rgb)
+        fg_rgb = tuple(int(palette["fg"][i:i+2], 16) / 255 for i in (1, 3, 5))
+        def blend(first, second, amount):
+            return "#%02x%02x%02x" % tuple(
+                round((a * (1 - amount) + b * amount) * 255)
+                for a, b in zip(first, second)
+            )
+        bg_rgb = tuple(int(bg[i:i+2], 16) / 255 for i in (1, 3, 5))
+        palette.update(
+            mode="light",
+            bg=bg,
+            surface=blend(bg_rgb, fg_rgb, 0.055),
+            raised=blend(bg_rgb, fg_rgb, 0.11),
+            muted=blend(fg_rgb, bg_rgb, 0.25),
+        )
+    else:
+        palette = dict(
+            fg=tone(primary, 0.90, 0.30),
+            accent=tone(primary, 0.42, 1.0),
+            accent2=tone(primary, 0.24, 0.90),
+            highlight=tone(highlight, 0.55, 0.98),
+            warn=tone(emphasis, 0.48, 1.0),
+        )
+        r, g, b = [int(palette["accent"][i:i+2], 16) / 255 for i in (1, 3, 5)]
+        hue, _, _ = colorsys.rgb_to_hsv(r, g, b)
+        bg = hexc(hue, 0.65, 0.09)
+        fg_rgb = tuple(int(palette["fg"][i:i+2], 16) / 255 for i in (1, 3, 5))
+        bg_rgb = tuple(int(bg[i:i+2], 16) / 255 for i in (1, 3, 5))
+        def blend(first, second, amount):
+            return "#%02x%02x%02x" % tuple(
+                round((a * (1 - amount) + b * amount) * 255)
+                for a, b in zip(first, second)
+            )
+        palette.update(
+            mode="dark",
+            bg=bg,
+            surface=blend(bg_rgb, fg_rgb, 0.065),
+            raised=blend(bg_rgb, fg_rgb, 0.12),
+            muted=blend(fg_rgb, bg_rgb, 0.43),
+        )
+    return palette
 
 
 def rgba(hexstr, alpha="ff"):
@@ -75,16 +123,19 @@ def apply_borders(pal):
     active1 = rgba(pal["accent"])
     active2 = rgba(pal["highlight"])
 
-    # Inactive: darker and less saturated wallpaper colors
-    a = colorsys.rgb_to_hsv(
-        *[int(pal["accent"][i:i+2], 16) / 255 for i in (1, 3, 5)]
-    )
-    h = colorsys.rgb_to_hsv(
-        *[int(pal["highlight"][i:i+2], 16) / 255 for i in (1, 3, 5)]
-    )
-
-    inactive1 = rgba(hexc(a[0], 0.45, 0.18))
-    inactive2 = rgba(hexc(h[0], 0.35, 0.10))
+    # Inactive: subdued surfaces in both modes.
+    if pal.get("mode") == "light":
+        inactive1 = rgba(pal["surface"])
+        inactive2 = rgba(pal["raised"])
+    else:
+        a = colorsys.rgb_to_hsv(
+            *[int(pal["accent"][i:i+2], 16) / 255 for i in (1, 3, 5)]
+        )
+        h = colorsys.rgb_to_hsv(
+            *[int(pal["highlight"][i:i+2], 16) / 255 for i in (1, 3, 5)]
+        )
+        inactive1 = rgba(hexc(a[0], 0.45, 0.18))
+        inactive2 = rgba(hexc(h[0], 0.35, 0.10))
 
     colors = {
         "active": [active1, active2],
@@ -196,13 +247,7 @@ def update_btop(pal):
             for a, b in zip(rgb(first), rgb(second))
         )
 
-    # Same dark background as SwayNC
-    r, g, b = rgb(primary)
-    h, _, _ = colorsys.rgb_to_hsv(
-        r / 255, g / 255, b / 255
-    )
-
-    bg = hexc(h, 0.65, 0.09)
+    bg = pal.get("bg", mix(primary, "#000000", 0.91))
 
     primary_dim = mix(bg, primary, 0.45)
     secondary_dim = mix(bg, secondary, 0.45)
@@ -310,7 +355,7 @@ def update_hypr_overview(palette):
     )
 
     hue, _, _ = colorsys.rgb_to_hsv(r, g, b)
-    dark = hexc(hue, 0.65, 0.09).lstrip("#")
+    dark = palette.get("bg", hexc(hue, 0.65, 0.09)).lstrip("#")
 
     settings = {
         "workspaceActiveBackground": f"rgba({primary}2e)",
@@ -365,10 +410,11 @@ def update_swaync(pal):
         r, g, b = rgb(hex_color)
         return f"rgba({r}, {g}, {b}, {alpha})"
 
-    # Use a very dark shade of the wallpaper's dominant hue
-    r, g, b = rgb(pal["accent"])
-    h, _, _ = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-    background = hexc(h, 0.65, 0.09)
+    background = pal.get("bg")
+    if not background:
+        r, g, b = rgb(pal["accent"])
+        h, _, _ = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        background = hexc(h, 0.65, 0.09)
 
     css = open(template).read()
 
@@ -465,6 +511,16 @@ def update_swaync(pal):
     color: {secondary};
 }}
 
+/* Keep media text and symbolic controls legible on the dark player card. */
+.widget-mpris,
+.widget-mpris *,
+.widget-mpris button,
+.widget-mpris button label,
+.widget-mpris button image,
+.widget-mpris image {{
+    color: #ffffff;
+}}
+
 /* Interactive buttons */
 .widget-buttons-grid > flowbox > flowboxchild > button.active {{
     background-image: linear-gradient(
@@ -547,9 +603,11 @@ def update_rofi(pal):
     secondary = pal['highlight']
     warn = pal['warn']
     fg = pal['fg']
-    h, _, _ = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(primary)))
-    base = hexc(h, 0.30, 0.035)
-    panel = blend(base, secondary, 0.045)
+    base = pal.get("bg")
+    if not base:
+        h, _, _ = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(primary)))
+        base = hexc(h, 0.30, 0.035)
+    panel = pal.get("surface", blend(base, secondary, 0.045))
 
     colors = {
         'WP_BG_DEEP': alpha(base, 0.80),
@@ -589,8 +647,10 @@ def update_rofi(pal):
 def main():
     if len(sys.argv) < 2:
         sys.exit("usage: wallpalette <image>")
+    mode_path = f"{HOME}/.config/yolo/theme-mode"
+    mode = "light" if os.path.isfile(mode_path) and open(mode_path).read().strip().lower() == "light" else "dark"
     try:
-        pal = wallpaper_palette(sys.argv[1])
+        pal = wallpaper_palette(sys.argv[1], mode)
     except Exception as e:
         sys.exit(f"wallpalette: cannot sample {sys.argv[1]}: {e}")
 
@@ -608,7 +668,11 @@ def main():
         os.replace(tmp, CONKY)                             # conky reloads on change
 
     if os.path.isdir(WAYBAR_DIR):                          # waybar: @define-color file + style reload
-        css = "".join(f"@define-color wp_{k} {v};\n" for k, v in pal.items())
+        css = "".join(
+            f"@define-color wp_{k} {v};\n"
+            for k, v in pal.items()
+            if k != "mode"
+        )
         path = WAYBAR_DIR + "/colors.css"
         old = open(path).read() if os.path.exists(path) else ""
         if css != old:

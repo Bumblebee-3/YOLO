@@ -11,7 +11,7 @@ ShellRoot {
         id: panel
 
         // ---- tune these ----
-        property bool showBackground: false // true = same translucent rounded card as NOW PLAYING
+        property bool showBackground: false
         property int pad: 18
         // --------------------
 
@@ -53,9 +53,9 @@ ShellRoot {
             property string value
             property real fill: 0
             property bool showBar: true
-            property color labelColor: "#E0F7FF"
-            property color valueColor: "#00E5FF"
-            property color barColor: "#00E5FF"
+            property color labelColor: pal.overlayFg
+            property color valueColor: pal.accent
+            property color barColor: pal.accent
             width: panel.width
             height: 23
 
@@ -96,14 +96,14 @@ ShellRoot {
             width: 310 + 2 * panel.pad
             height: parent.height + panel.pad
             radius: 8
-            color: "#66000000"
+            color: "#D9101820"
         }
 
         Text {
             id: heading
             anchors.horizontalCenter: parent.horizontalCenter
             text: "SYSTEM CORE"
-            color: pal.fg
+            color: pal.overlayFg
             font.pixelSize: 32; font.bold: true
 	    font.letterSpacing: 3
 	    font.family: "Iceland"
@@ -115,13 +115,13 @@ ShellRoot {
             id: stats
             y: heading.height + 8
             StatRow { label: "CPU";  value: Math.round(panel.cpu) + "%";  fill: panel.cpu
-                      labelColor: pal.fg; valueColor: pal.accent; barColor: pal.accent }
+                      labelColor: pal.overlayFg; valueColor: pal.accent; barColor: pal.accent }
             StatRow { label: "RAM";  value: Math.round(panel.mem) + "%";  fill: panel.mem
-                      labelColor: pal.fg; valueColor: pal.accent; barColor: pal.accent }
+                      labelColor: pal.overlayFg; valueColor: pal.accent; barColor: pal.accent }
             StatRow { label: "DISK"; value: Math.round(panel.disk) + "%"; fill: panel.disk
-                      labelColor: pal.fg; valueColor: pal.accent; barColor: pal.accent }
+                      labelColor: pal.overlayFg; valueColor: pal.accent; barColor: pal.accent }
             StatRow { label: "NET";  value: ""+panel.net + " KB/s"; showBar: false
-                      labelColor: pal.fg; valueColor: pal.warn }
+                      labelColor: pal.overlayFg; valueColor: pal.warn }
         }
     }
 }
