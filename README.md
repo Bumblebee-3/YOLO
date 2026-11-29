@@ -252,6 +252,39 @@ The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates a
 
 </div>
 
+### Default themes
+
+<table>
+<tr>
+<td align="center" width="33%">
+<a href="assets/images/1/README.md"><img src="assets/images/1/desktop.png" alt="Outer Space desktop" width="100%"></a>
+<b>Outer Space</b><br>Dark
+</td>
+<td align="center" width="33%">
+<a href="assets/images/2/README.md"><img src="assets/images/2/desktop.png" alt="Northern Lights desktop" width="100%"></a>
+<b>Northern Lights</b><br>Dark
+</td>
+<td align="center" width="33%">
+<a href="assets/images/3/README.md"><img src="assets/images/3/desktop.png" alt="Molten Lava desktop" width="100%"></a>
+<b>Molten Lava</b><br>Light
+</td>
+</tr>
+<tr>
+<td align="center" width="33%">
+<a href="assets/images/4/README.md"><img src="assets/images/4/desktop.png" alt="Smoke-Silhouette desktop" width="100%"></a>
+<b>Smoke-Silhouette</b><br>Light
+</td>
+<td align="center" width="33%">
+<a href="assets/images/5/README.md"><img src="assets/images/5/desktop.png" alt="Starry-Silhouette desktop" width="100%"></a>
+<b>Starry-Silhouette</b><br>Dark
+</td>
+<td align="center" width="33%">
+<a href="assets/images/6/README.md"><img src="assets/images/6/desktop.png" alt="Eclipse desktop" width="100%"></a>
+<b>Eclipse</b><br>Dark
+</td>
+</tr>
+</table>
+
 
 <a id="keybindings"></a>
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=KEYBINDINGS&repeat=false" alt="KEYBINDINGS" />
