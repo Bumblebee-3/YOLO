@@ -16,6 +16,7 @@ parser = argparse.ArgumentParser()
 for option in ("scope", "root", "home", "uid", "run"):
     parser.add_argument("--" + option, required=True)
 parser.add_argument("--plan", action="store_true")
+parser.add_argument("--force", action="store_true")
 parser.add_argument("--battery-image", type=Path)
 parser.add_argument("--circle-binary", type=Path)
 parser.add_argument("tiers", nargs="+")
@@ -143,7 +144,7 @@ def deploy(name, source):
         # The initial SDDM merge retains unrelated settings and enables the greeter.
         built_binary = (args.circle_binary is not None and source == args.circle_binary) or (
             args.battery_image is not None and name == Path("usr/lib/qt6/qml/TahoeBattery/libtahoebattery.so"))
-        if not built_binary and prior is not None and prior != fingerprint(dst):
+        if not args.force and not built_binary and prior is not None and prior != fingerprint(dst):
             print(f"preserve {args.scope}/{name}")
             return
     print(f"{args.scope}/{name}")

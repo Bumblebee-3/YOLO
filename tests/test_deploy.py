@@ -25,7 +25,7 @@ class DeployTests(unittest.TestCase):
             target.write_text("pre-existing config\n")
             source.write_text("framework version 1\n")
 
-            def deploy(run):
+            def deploy(run, *options):
                 return subprocess.run(
                     [
                         sys.executable,
@@ -41,6 +41,7 @@ class DeployTests(unittest.TestCase):
                         "1000",
                         "--run",
                         run,
+                        *options,
                         "core",
                     ],
                     check=True,
@@ -62,6 +63,11 @@ class DeployTests(unittest.TestCase):
             result = deploy("third")
             self.assertEqual(target.read_text(), "user customization\n")
             self.assertIn("preserve home/.config/hypr/modules/plugins.lua", result.stdout)
+
+            deploy("fourth", "--force")
+            self.assertEqual(target.read_text(), "framework version 3\n")
+            forced_backup = home / ".config/cfg_backups/fourth/.config/hypr/modules/plugins.lua"
+            self.assertEqual(forced_backup.read_text(), "user customization\n")
 
 
 if __name__ == "__main__":

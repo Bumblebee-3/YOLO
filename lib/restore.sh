@@ -2,6 +2,7 @@ restore_config() {
     local scope root home_path=$HOME
     local -a runner flags=() generated
     ((plan == 0)) || flags+=(--plan)
+    ((force == 0)) || flags+=(--force)
     [[ -z $stage ]] || home_path="$stage/home"
     for scope in home system; do
         runner=()

@@ -2,12 +2,13 @@
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 for lib in common pkg restore hooks; do source "$repo/lib/$lib.sh"; done
-restore_only=0 plan=0 stage='' circle_binary=''
+restore_only=0 plan=0 force=0 stage='' circle_binary=''
 tiers=(core)
 while (($#)); do
     case "$1" in
         -r) restore_only=1 ;;
         --dry-run) plan=1 ;;
+        --force) force=1 ;;
         --stage) shift; [[ -n ${1:-} ]] || die 'Missing staging path'; stage=$(realpath -m -- "$1") ;;
         -h|--help) usage; exit ;;
         core) ;;

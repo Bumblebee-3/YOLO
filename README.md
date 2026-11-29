@@ -85,6 +85,8 @@ git lfs pull
 ./install.sh             # the real thing
 ```
 
+By default, locally modified managed configs are preserved. Use `./install.sh --force` to overwrite them; replaced files are backed up first.
+
 Reboot, then pick **YOLO (Hyprland)** in SDDM.
 
 > [!TIP]
@@ -271,7 +273,7 @@ git lfs pull
 Run a full `./install.sh` (without `-r`) whenever a package list changes. Use the same tiers you installed with.
 
 > [!IMPORTANT]
-> Any config you edited gets overwritten if it is listed in `manifest.psv`. Every replaced file is backed up first to `~/.config/cfg_backups/RUN/` (user) or `/var/backups/yolo/RUN/` (system). Put permanent personal tweaks in `local/home/`, which wins on restore and is git-ignored.
+> `--force` overwrites locally modified configs listed in `manifest.psv`. Every replaced file is backed up first to `~/.config/cfg_backups/RUN/` (user) or `/var/backups/yolo/RUN/` (system). Put permanent personal tweaks in `local/home/`, which wins on restore and is git-ignored.
 
 <details>
 <summary><b>Recovering a replaced file</b></summary>

@@ -589,7 +589,7 @@ DeviceRow { Layout.fillWidth: true; output: false }
 Rectangle {
 Layout.fillWidth: true
 Layout.preferredHeight: 96 * panel.ui
-visible: panel.magicPodsEnabled
+visible: panel.magicPodsEnabled && !!panel.magicPods?.info?.address
 radius: 15
 color: Qt.alpha(pal.fg, 0.06)
 border.color: Qt.alpha(pal.fg, 0.14)
