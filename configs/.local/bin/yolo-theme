@@ -28,6 +28,10 @@ case "$requested" in
         ;;
 esac
 
+color_scheme=prefer-light
+[[ "$mode" != dark ]] || color_scheme=prefer-dark
+gsettings set org.gnome.desktop.interface color-scheme "$color_scheme"
+
 printf '%s\n' "$mode" >"$MODE_FILE"
 
 wall=""

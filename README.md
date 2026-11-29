@@ -180,7 +180,7 @@ YOLO defaults to dark mode. Persist a light or dark wallpaper-driven theme with:
 ~/.local/bin/yolo-theme status
 ```
 
-The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates all wallpaper-derived desktop and app themes from the currently selected wallpaper.
+The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates all wallpaper-derived desktop and app themes from the currently selected wallpaper and updates the system color-scheme preference, so apps and websites that follow the OS appearance can switch with it.
 
 ### Palette from a single image
 

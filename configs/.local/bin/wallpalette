@@ -478,10 +478,10 @@ def update_swaync(pal):
 
 /* Main notification center */
 .control-center {{
-    border-left: px solid {primary};
-    border-top: px solid {primary};
-    border-right: px solid {primary};
-    border-bottom: px solid {primary};
+    border-left: 1px solid {primary};
+    border-top: 1px solid {primary};
+    border-right: 1px solid {primary};
+    border-bottom: 1px solid {primary};
 
     background-image: linear-gradient(
         135deg,
@@ -558,7 +558,104 @@ scale highlight {{
 }}
 """
 
-    css += "\n" + gradient_css
+    notification_mode_css = ""
+    if pal.get("mode") in {"light", "dark"}:
+        foreground = pal["fg"]
+        surface = pal.get("surface", background)
+        notification_mode_css = f"""
+/* Theme-mode notification contrast */
+.control-center,
+.notification-popup {{
+    background: {background};
+    color: {foreground};
+}}
+
+.notification,
+.notification-row .notification-background .notification,
+.control-center .control-center-list .notification,
+.notification-popup .notification,
+.floating-notifications .notification,
+.notification-group.collapsed .notification-row .notification {{
+    background: {surface};
+    color: {foreground};
+}}
+
+.notification-row,
+.notification-row:hover,
+.notification-row:focus,
+.notification-row:focus-visible,
+.notification-row:active,
+.notification-row:selected {{
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    color: {foreground};
+    outline: none;
+}}
+
+.control-center .control-center-list .notification-row,
+.control-center .control-center-list .notification-row:hover,
+.control-center .control-center-list .notification-row:focus,
+.control-center .control-center-list .notification-row:focus-visible,
+.control-center .control-center-list .notification-row:active,
+.control-center .control-center-list .notification-row:selected {{
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+}}
+
+.notification-row .notification-background .notification .notification-default-action,
+.notification-row .notification-background .notification .notification-default-action:hover,
+.notification-row .notification-background .notification .notification-default-action:focus,
+.notification-row .notification-background .notification .notification-default-action:active,
+.notification-row .notification-background .notification .notification-action,
+.notification-row .notification-background .notification .notification-action:hover,
+.notification-row .notification-background .notification .notification-action:focus,
+.notification-row .notification-background .notification .notification-action:active {{
+    background: {surface};
+    color: {foreground};
+}}
+
+.control-center .control-center-list .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-action:hover,
+.floating-notifications .notification .notification-default-action:hover,
+.floating-notifications .notification .notification-action:hover {{
+    background-color: {surface};
+    color: {foreground};
+}}
+
+.notification:hover,
+.notification:focus,
+.notification:focus-visible,
+.notification:active,
+.notification:selected,
+.notification-row:hover .notification,
+.notification-row:focus .notification,
+.notification-row:focus-visible .notification,
+.notification-row:active .notification,
+.notification-row:selected .notification {{
+    background: {surface};
+    background-color: {surface};
+    background-image: none;
+    color: {foreground};
+}}
+
+.control-center-list-placeholder,
+.summary,
+.body,
+.time,
+.app-name,
+.close-button,
+.notification-action,
+.widget-title,
+.widget-title > button,
+.widget-dnd,
+.widget-buttons-grid > flowbox > flowboxchild > button {{
+    color: {foreground};
+}}
+"""
+
+    css += "\n" + gradient_css + "\n" + notification_mode_css
 
 
     # Only rewrite when the CSS actually changes
@@ -572,12 +669,7 @@ scale highlight {{
         os.replace(tmp, output)
 
         # Ask SwayNC to reload its stylesheet
-        subprocess.run(
-            ["swaync-client", "--reload-css"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False
-        )
+        subprocess.run(["swaync-client", "--reload-css"], check=True)
 
         print("SwayNC colors updated")
 

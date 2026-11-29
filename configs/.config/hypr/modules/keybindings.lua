@@ -44,7 +44,7 @@ bind("pick-emoji", hl.dsp.exec_cmd("pkill rofi || rofimoji --action type --hidde
 bind("open-application-launcher", hl.dsp.exec_cmd("pkill rofi ||rofi -show drun -theme ~/.config/rofi/application-manager.rasi"))
 bind("force-close-window", hl.dsp.exec_cmd("hyprctl kill"))
 bind("toggle-opaque-window", hl.dsp.window.set_prop({ prop = "opaque", value = "toggle", window = "active" }))
-bind("open-browser", hl.dsp.exec_cmd("GTK_THEME=Adwaita:dark firefox"))
+bind("open-browser", hl.dsp.exec_cmd("firefox"))
 bind("capture-region-to-clipboard", hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"))
 bind("raise-screen-brightness", hl.dsp.exec_cmd("swayosd-client --brightness raise --device '*'"))
 bind("lower-screen-brightness", hl.dsp.exec_cmd("swayosd-client --brightness lower --device '*'"))
