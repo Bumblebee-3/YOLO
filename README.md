@@ -58,6 +58,11 @@
 
 <br>
 
+
+https://github.com/user-attachments/assets/81f0d5b1-7e16-4084-aa30-e7387671ffcb
+
+<br>
+
 <a id="installation"></a>
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=INSTALLATION&repeat=false" alt="INSTALLATION" />
 ---
