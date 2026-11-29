@@ -113,7 +113,6 @@
         "format": "{:%I:%M %p}",
         "format-alt": "{:%A, %B %d %Y}",
         "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
-        "on-click": "xdg-open ~/.config/waybar/calendar.html",
         "calendar": {
             "mode": "month",
             "on-scroll": 1,
@@ -170,9 +169,9 @@
     "bluetooth": {
         "format": "",
         "format-disabled": "󰂲",
-        "format-connected": " {device_alias}",
+        "format-connected": "󰂱",
         "tooltip-format": "{controller_alias}\t{controller_address}",
-        "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
+        "tooltip-format-connected": "{device_alias}",
         "on-click": "blueman-manager"
     },
     "battery": {
