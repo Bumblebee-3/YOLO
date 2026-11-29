@@ -232,6 +232,15 @@ The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates a
 
 </div>
 
+<div align="center">
+
+<img src="assets/images/overview.png" alt="Overview" width="49%">
+&nbsp;
+<img src="assets/images/control-center.png" alt="Control Center" width="49%">
+
+<sub><b>Overview & BTOP</b> &nbsp;&nbsp;·&nbsp;&nbsp; <b>Control Center</b></sub>
+
+</div>
 
 <div align="center">
 

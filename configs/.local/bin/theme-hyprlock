@@ -51,10 +51,14 @@ highlight = pal["highlight"]
 fg = pal["fg"]
 warn = pal["warn"]
 bg = pal.get("bg", dark_color(accent))
+light_mode = pal.get("mode") == "light"
 
 values = {
     "@YOLO_HOME@": str(home),
     "@WALLPAPER@": wallpaper,
+    "@CLOCK_COLOR@": rgba("#ffffff") if light_mode else rgba(fg, 0.92),
+    "@AMPM_COLOR@": rgba("#ffffff") if light_mode else rgba(highlight, 0.85),
+    "@DATE_COLOR@": rgba("#ffffff") if light_mode else rgba(fg, 0.55),
     "@ACCENT@": rgba(accent),
     "@ACCENT_SOFT@": rgba(accent, 0.40),
     "@ACCENT_SHADOW@": rgba(accent, 0.15),

@@ -17,9 +17,9 @@ Item {
         font.pixelSize: root.height * 0.028
         font.weight: Font.Black
 
-        color: "#D9F2FF"
+        color: "white"
         style: Text.Outline
-        styleColor: "#55FFFFFF"
+        styleColor: "#88000000"
 
         function updateTime() {
             text = Qt.formatDate(new Date(), "ddd MMM d")
@@ -37,9 +37,9 @@ Item {
         font.pixelSize: root.height * 0.145
         font.weight: Font.Black
 
-        color: "#BCE8FF"
+        color: "white"
         style: Text.Outline
-        styleColor: "#AAFFFFFF"
+        styleColor: "#99000000"
 
         function updateTime() {
             text = Qt.formatTime(new Date(), "HH:mm")

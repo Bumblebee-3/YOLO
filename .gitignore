@@ -1,3 +1,4 @@
 local/*
 !local/.gitkeep
 __pycache__/
+tools/cs.sh
