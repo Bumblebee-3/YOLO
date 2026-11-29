@@ -96,9 +96,14 @@ Reboot, then pick **YOLO (Hyprland)** in SDDM.
 > | `magicPods` | MagicPodsCore backend, AirPods battery and ANC controls in Control Center, and a separate headphone settings UI |
 > | `lower-ram-usage` | Removes QuickShell widgets from home screen; reduces ram usage by about 400-500mb. |
 
+<details>
+<summary><b>Optional tier details</b></summary>
+
 Install headphone support with `./install.sh magicPods` (or add `magicPods` to your existing tier list). Pair headphones in Bluetooth settings; the Control Center then shows battery and individual buttons for supported ANC modes, and its settings button opens the full MagicPods UI. On supported AirPods, stem defaults are play/pause on either bud, previous/next on left/right double-press, and ANC cycling on long-press. Configure each bud and press in the Stem Press Actions section; triple-press defaults to no action.
 
 Use `./install.sh lower-ram-usage` on a desktop or add it to your existing tiers. Reinstall without `lower-ram-usage` (for example, `./install.sh -r core touch`) to restore the widgets. The change takes effect at the next login. With `touch` enabled, the on-screen keyboard remains available from Waybar. Screen recording and touchscreen gestures still work. The SDDM login keyboard is separate from the QuickShell desktop keyboard and remains available at login.
+
+</details>
 
 > [!NOTE]
 > Want to see exactly what lands where first? `./install.sh --stage "$PWD/local/preview"` writes a full copy into `local/preview/` without touching your system.
@@ -116,8 +121,8 @@ Use `./install.sh lower-ram-usage` on a desktop or add it to your existing tiers
 One palette extracted from the wallpaper feeds ~12 apps. Change the image, everything follows.
 </td>
 <td align="center" width="33%">
-<b>Sky that tells time</b><br><br>
-<code>dynsky</code> renders the real sun, moon phase and stars for your location and crossfades through the day.
+<b>AirPods support</b><br><br>
+Battery and supported ANC controls in Control Center, configurable stem actions, and a dedicated MagicPods settings UI.
 </td>
 <td align="center" width="33%">
 <b>Touch ready</b><br><br>
@@ -174,7 +179,7 @@ YOLO defaults to dark mode. Persist a light or dark wallpaper-driven theme with:
 ~/.local/bin/yolo-theme status
 ```
 
-The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates all wallpaper-derived desktop and app themes from the currently selected wallpaper and updates the system color-scheme preference, so apps and websites that follow the OS appearance can switch with it.
+You can also toggle the theme from the Control Center.
 
 ### Palette from a single image
 

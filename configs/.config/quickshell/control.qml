@@ -574,6 +574,23 @@ SquareTile { label: "MUTE SPK"; enabled: !!panel.sink?.audio; active: panel.sink
 glyph: active ? 0xf0581 : 0xf057e; onClicked: panel.sink.audio.muted = !active }
 SquareTile { label: "MUTE MIC"; enabled: !!panel.mic?.audio; active: panel.mic?.audio?.muted ?? false
 glyph: active ? 0xf036d : 0xf036c; onClicked: panel.mic.audio.muted = !active }
+SquareTile {
+id: themeMode
+label: pal.mode === "light" ? "LIGHT MODE" : "DARK MODE"
+glyph: 0xf0599
+active: pal.mode === "light"
+ToolTip.visible: hovered
+ToolTip.text: "Switch to " + (pal.mode === "light" ? "dark" : "light") + " mode"
+enabled: !themeWrite.running
+Process {
+    id: themeWrite
+    command: [panel.bin + "yolo-theme", "toggle"]
+    onExited: (exitCode) => {
+        if (exitCode !== 0) console.warn("Control panel: theme-mode toggle failed with exit code", exitCode)
+    }
+}
+onClicked: themeWrite.running = true
+}
 }
 }
 ColumnLayout {
