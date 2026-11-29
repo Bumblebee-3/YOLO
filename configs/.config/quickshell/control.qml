@@ -262,7 +262,14 @@ opacity: active ? 1 : 0.45
 Accessible.name: label; Accessible.role: Accessible.Slider
 Item {
 id: sourceItem; anchors.fill: parent; visible: false; layer.enabled: true
-Rectangle { height: parent.height; width: parent.width * pill.amount; color: panel.primary }
+Rectangle {
+height: parent.height
+width: parent.width * pill.amount
+gradient: Gradient {
+    GradientStop { position: 0; color: panel.primary }
+    GradientStop { position: 1; color: panel.secondary }
+}
+}
 }
 Rectangle { id: shape; anchors.fill: parent; radius: 15; color: "white"; visible: false; layer.enabled: true }
 MultiEffect { anchors.fill: parent; source: sourceItem; maskEnabled: true; maskSource: shape }
