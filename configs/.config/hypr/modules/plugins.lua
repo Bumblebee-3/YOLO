@@ -1,6 +1,4 @@
 
--- plugin settings: only applied once the plugin is actually loaded, so there is
--- no "unknown option" error flash while Hyprland starts up before hyprpm has run
 local plugin_cfg = {
     hyprgrass = {
         sensitivity = 8.0,
