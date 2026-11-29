@@ -139,12 +139,33 @@ def deploy(name, source):
             return
     if os.path.lexists(dst):
         prior = baseline.get(str(name))
+        legacy_colors = None
+        if (args.scope == "home" and name == Path(".config/hypr/modules/plugins.lua")
+                and not dst.is_symlink() and stat.S_IMODE(dst.stat().st_mode) == mode):
+            # Released modules through dd1496e, hashed with ONLY the three
+            # generated rgba values zeroed. Any other edit keeps its protection.
+            raw = dst.read_bytes()
+            color_line = rb'(?m)^( +workspace(?:ActiveBackground|InactiveBackground|ActiveBorder) = "rgba\()([0-9a-fA-F]{8})(\)",)$'
+            normalized = re.sub(color_line, rb'\g<1>00000000\g<3>', raw)
+            if hashlib.sha256(normalized).hexdigest() in {
+                "04b150c10452de0c0d2f9e909f1366ddc9ec78804155ba9d3cc28f19e4c57797",
+                "e5e75b09139532cc5646f5bd638cb45cb173c5020192a75676b20b0a650a10f8",
+                "615f1887440041aa82dddfc3be40a335f84ec3bf09d60c6a8affe7657f832cf7",
+                "635c610825c83fe29124d49685a54d0187f6678fa449045b0f815c68f639d69d",
+            }:
+                legacy_colors = b"".join(m[1] + b"\n" for m in re.findall(color_line, raw))
         # The initial SDDM merge retains unrelated settings and enables the greeter.
         built_binary = (args.circle_binary is not None and source == args.circle_binary) or (
             args.battery_image is not None and name == Path("usr/lib/qt6/qml/TahoeBattery/libtahoebattery.so"))
-        if not args.force and not built_binary and prior is not None and prior != fingerprint(dst):
+        if not args.force and not built_binary and legacy_colors is None and prior is not None and prior != fingerprint(dst):
             print(f"preserve {args.scope}/{name}")
             return
+        cache = root / ".cache/wallpalette/overview.colors"
+        if legacy_colors and not args.plan and not os.path.lexists(cache):
+            check_parents(cache)
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            with cache.open("xb") as stream:
+                stream.write(legacy_colors)
     print(f"{args.scope}/{name}")
     if args.plan:
         return

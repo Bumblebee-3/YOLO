@@ -31,6 +31,18 @@ local plugin_cfg = {
     },
 }
 
+-- The wallpaper owns these three colors. Keep gesture definitions deployable.
+local colors = io.open(os.getenv("HOME") .. "/.cache/wallpalette/overview.colors", "r")
+if colors then
+    for _, key in ipairs({"workspaceActiveBackground", "workspaceInactiveBackground", "workspaceActiveBorder"}) do
+        local hex = colors:read("*l")
+        if hex and #hex == 8 and hex:match("^%x+$") then
+            plugin_cfg.overview[key] = "rgba(" .. hex .. ")"
+        end
+    end
+    colors:close()
+end
+
 local function apply_plugin_config()
     local cfg = {}
     for name, opts in pairs(plugin_cfg) do

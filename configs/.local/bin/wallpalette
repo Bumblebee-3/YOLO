@@ -341,12 +341,12 @@ def update_btop(pal):
 
 def update_hypr_overview(palette):
     """Recolor enabled Overview settings and apply them live."""
-    import re
+    import tempfile
     import colorsys
     import subprocess
     from pathlib import Path
 
-    lua = Path.home() / ".config/hypr/modules/plugins.lua"
+    output = Path.home() / ".cache/wallpalette/overview.colors"
 
     primary = palette["accent"].lstrip("#")
     r, g, b = (
@@ -363,28 +363,14 @@ def update_hypr_overview(palette):
         "workspaceActiveBorder": f"rgba({primary}ff)",
     }
 
-    contents = lua.read_text()
-
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=output.parent, delete=False) as tmp:
+        for value in settings.values():
+            tmp.write(value[5:-1] + "\n")
+    os.replace(tmp.name, output)
     for key, value in settings.items():
-        # Match only active (uncommented) Lua assignments.
-        pattern = rf'(?m)^(\s*{re.escape(key)}\s*=\s*)["\'][^"\']*["\']'
-
-        contents, count = re.subn(
-            pattern,
-            lambda m: m.group(1) + f'"{value}"',
-            contents
-        )
-
-        if count:
-            subprocess.run(
-                ["hyprctl", "keyword", f"plugin:overview:{key}", value],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                check=False
-            )
-
-    if contents != lua.read_text():
-        lua.write_text(contents)
+        subprocess.run(["hyprctl", "keyword", f"plugin:overview:{key}", value],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     print("Overview colors updated.")
 
 

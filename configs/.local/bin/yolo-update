@@ -5,8 +5,16 @@ upstream=https://github.com/Bumblebee-3/YOLO.git
 fail() { printf 'YOLO update: %s\n' "$*" >&2; exit 1; }
 [[ -r $state ]] || fail 'Run install.sh from your YOLO Git clone to register this desktop.'
 mapfile -t settings < "$state"
+(( ${#settings[@]} >= 3 )) || fail 'Incomplete installation record. Rerun install.sh with your tiers.'
 repo=${settings[0]}
 installed=${settings[1]}
+[[ $repo == /* && $installed =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid installation record.'
+for tier in "${settings[@]:2}"; do
+    case $tier in
+        core|touch|extra|dev|magicPods|hw-zenbook|lower-ram-usage) ;;
+        *) fail "Unknown registered tier: $tier" ;;
+    esac
+done
 cd -- "$repo"
 case "$(git remote get-url origin)" in
     https://github.com/Bumblebee-3/YOLO|https://github.com/Bumblebee-3/YOLO.git|git@github.com:Bumblebee-3/YOLO.git) ;;
@@ -16,15 +24,20 @@ esac
 case ${1:-check} in
     check)
         export GIT_TERMINAL_PROMPT=0
-        line=$(git ls-remote --exit-code "$upstream" refs/heads/main)
+        line=$(timeout 90s git ls-remote --exit-code "$upstream" refs/heads/main)
         revision=${line%%[[:space:]]*}
         [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail 'Unexpected GitHub revision.'
         [[ $revision != "$installed" ]] || exit 0
         if git merge-base --is-ancestor "$revision" "$installed" 2>/dev/null; then exit 0; fi
-        action=$(notify-send --app-name=YOLO --action=install='Install update' \
-            'YOLO desktop update available' "Install main at ${revision:0:8}?")
+        action=$(timeout 1h notify-send --app-name=YOLO --expire-time=3600000 --action=install='Install update' \
+            'YOLO desktop update available' "Install main at ${revision:0:8}?") || {
+            result=$?
+            [[ $result == 124 ]] && exit 0
+            exit "$result"
+        }
         if [[ $action == install ]]; then
-            exec kitty --hold --title 'YOLO update' "$HOME/.local/bin/yolo-update" install "$revision"
+            exec systemd-run --user --collect --service-type=exec -- \
+                kitty --hold --title 'YOLO update' "$HOME/.local/bin/yolo-update" install "$revision"
         fi
         ;;
     install)
@@ -38,6 +51,7 @@ case ${1:-check} in
         git fetch "$upstream" refs/heads/main
         [[ $(git rev-parse FETCH_HEAD) == "$revision" ]] || fail 'Main changed. Run yolo-update check again.'
         git merge-base --is-ancestor HEAD "$revision" || fail 'Local main has separate commits. Reconcile it before updating.'
+        git merge-base --is-ancestor "$installed" "$revision" || fail 'GitHub history diverged from your installed revision.'
         git merge --ff-only "$revision"
         ./install.sh "${settings[@]:2}"
         notify-send --app-name=YOLO 'YOLO desktop updated' "Installed ${revision:0:8}."

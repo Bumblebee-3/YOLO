@@ -13,7 +13,9 @@ restore_config() {
             if [[ -n $battery_build ]]; then generated+=(--battery-image "$battery_build/image"); fi
             root=${stage:+$stage/root}
             root=${root:-/}
-            if [[ -z $stage ]] && (( ! plan )); then runner=(sudo); fi
+            # A live preview needs the same read access to the system baseline
+            # and protected destinations as a restore. --plan suppresses writes.
+            if [[ -z $stage ]] && (( EUID != 0 )); then runner=(sudo); fi
         fi
         "${runner[@]}" python -I "$repo/lib/deploy.py" --scope "$scope" --root "$root" \
             --home "$home_path" --uid "$(id -u)" --run "$run" "${flags[@]}" "${generated[@]}" "${tiers[@]}"

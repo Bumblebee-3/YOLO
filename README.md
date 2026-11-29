@@ -77,7 +77,7 @@ sudo pacman -S --needed git base-devel
 git clone https://github.com/Bumblebee-3/YOLO.git ~/YOLO
 cd ~/YOLO
 ./install.sh --dry-run   # preview, changes nothing
-./install.sh <arguments>            # the real thing
+./install.sh             # install core; append any optional tiers
 ```
 
 By default, locally modified managed configs are preserved. Use `./install.sh --force` to overwrite them; replaced files are backed up first.
@@ -338,14 +338,14 @@ Install the `touch` tier (`./install.sh touch`) to enable Hyprgrass touchscreen 
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=UPDATING&repeat=false" alt="UPDATING" />
 ---
 
-YOLO checks GitHub two minutes after login and every six hours after that. Choose **Install update** in the notification to run the updater in Kitty.
+YOLO checks GitHub two minutes after the desktop starts its timer, then every six hours while the timer is active. Choose **Install update** to open Kitty and run the full installer with your registered tiers. For an immediate check, run `~/.local/bin/yolo-update check`.
 
 Doing it by hand:
 
 ```shell
 cd ~/YOLO
-git pull
-./install.sh -r          # restore files only, skips packages
+git pull --ff-only
+./install.sh -r          # core restore; append your optional tiers here too
 ```
 
 Run a full `./install.sh` (without `-r`) whenever a package list changes. Use the same tiers you installed with.
