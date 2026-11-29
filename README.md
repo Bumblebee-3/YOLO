@@ -306,8 +306,32 @@ Press `Super + Shift + K` any time to open the keybindings editor. It also opens
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> | Task manager | <kbd>Super</kbd> + <kbd>M</kbd> | Exit Hyprland |
 
 </div>
-
 Screen recording starts unassigned. Bind `record`, `record-mic`, `record-system` and `record-pause` in the editor.
+
+
+
+
+### Touch gestures
+
+Install the `touch` tier (`./install.sh touch`) to enable Hyprgrass touchscreen gestures and the on-screen keyboard.
+
+| Touchscreen gesture | Action |
+|:---|:---|
+| 3-finger tap | Toggle floating for the active window |
+| 3-finger horizontal swipe | Switch workspaces, following the swipe |
+| 3-finger pinch in or out | Toggle fullscreen |
+| 4-finger tap | Select a screenshot region and copy it to the clipboard |
+| 4-finger swipe left/right | Move the active window to the next/previous workspace |
+| 4-finger swipe down | Close the active window |
+| 4-finger hold | Pause/resume screen recording |
+| 5-finger tap | Start/stop screen recording |
+| 5-finger hold | Start/stop screen recording with microphone audio |
+| 1-finger hold and drag | Move a window |
+| 2-finger hold and drag | Resize a window |
+| Swipe up/down from the bottom edge | Open/close the workspace overview |
+| Swipe down/up from the top edge | Open/close the Control Center |
+
+
 
 
 <a id="updating"></a>
