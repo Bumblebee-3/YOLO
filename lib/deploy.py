@@ -125,8 +125,6 @@ def deploy(name, source):
                 return
         elif source.stat().st_size < 2**20:
             raw = source.read_bytes()
-            if raw.startswith(b"version https://git-lfs.github.com/spec/v1"):
-                raise ValueError(f"Missing Git LFS object: {source}. Run git lfs pull.")
             if b"\0" not in raw:
                 data = raw.replace(b"@YOLO_HOME@", os.fsencode(args.home)).replace(b"@YOLO_UID@", args.uid.encode())
         if name.parent == Path("etc/sudoers.d"):

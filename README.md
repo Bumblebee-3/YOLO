@@ -62,27 +62,22 @@
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=INSTALLATION&repeat=false" alt="INSTALLATION" />
 ---
 
-YOLO targets an **x86-64 Arch Linux** install with a working internet connection, a normal user with `sudo`, and `python`. Other distros are not supported, and the installer refuses to run without `/etc/arch-release`.
+For now, YOLO targets an **x86-64 Arch Linux** install with a working internet connection, a normal user with `sudo`, and `python`. Other distros are not supported yet, and the installer refuses to run without `/etc/arch-release`.
 
 
 > [!CAUTION]
 > The installer upgrades your system with pacman, switches your display manager to **SDDM** (effective next boot), installs sudo rules for the greeter theme, and builds SwayOSD and Circle Search from source. Your previous display manager and boot target are recorded in `/var/backups/yolo/RUN/service-state.txt` so you can roll back.
 
-The SDDM battery indicator builds from `plugins/TahoeBattery` during installation, staging and restore. These modes require CMake, a C++17 compiler and Qt 6 Core/QML development files. The installer deploys the module into the installed Qt's QML directory. The indicator polls Linux power supplies every 30 seconds, displays the first present system battery in name order, and hides when none is present. The lightning bolt indicates external power, including when a charge threshold pauses charging.
-
-Circle Search uses the host Rust target on a full install. Both the keyboard shortcut and touch keyboard launch `~/.local/bin/circle`. Visual searches require Firefox on PATH. A restore-only run (`-r`) keeps the existing executable.
-
 
 > [!WARNING]
-> The `hw-zenbook` tier is for the matching ASUS Zenbook only (display scaling, stylus, NumberPad, power limits). Leave it off on any other machine.
+> The `hw-zenbook` tier is for the matching ASUS Zenbook (UX3405CA - ultra 9 285h) only (display scaling, stylus, NumberPad, power limits). Do not run it unless you have matching hardware. Or you could modify it to work with your configuration (only if you know what your doing).
 
 ```shell
-sudo pacman -S --needed git git-lfs base-devel
+sudo pacman -S --needed git base-devel
 git clone https://github.com/Bumblebee-3/YOLO.git ~/YOLO
 cd ~/YOLO
-git lfs pull
 ./install.sh --dry-run   # preview, changes nothing
-./install.sh             # the real thing
+./install.sh <arguments>            # the real thing
 ```
 
 By default, locally modified managed configs are preserved. Use `./install.sh --force` to overwrite them; replaced files are backed up first.
@@ -99,7 +94,6 @@ Reboot, then pick **YOLO (Hyprland)** in SDDM.
 > | `hw-zenbook` | Zenbook-only profile (Do not use unless you have ux3405CA spec ultra 9 285H, Has specialised power modes for this system, that could potentially break your laptop.) |
 > | `extra` | KDE Connect, scrcpy, Android tools |
 > | `magicPods` | MagicPodsCore backend, AirPods battery and ANC controls in Control Center, and a separate headphone settings UI |
-> | `dev` | git, ShellCheck, StyLua |
 > | `lower-ram-usage` | Removes QuickShell widgets from home screen; reduces ram usage by about 400-500mb. |
 
 Install headphone support with `./install.sh magicPods` (or add `magicPods` to your existing tier list). Pair headphones in Bluetooth settings; the Control Center then shows battery and individual buttons for supported ANC modes, and its settings button opens the full MagicPods UI. On supported AirPods, stem defaults are play/pause on either bud, previous/next on left/right double-press, and ANC cycling on long-press. Configure each bud and press in the Stem Press Actions section; triple-press defaults to no action.
@@ -285,6 +279,7 @@ The setting is stored in `~/.config/yolo/theme-mode`. Switching it regenerates a
 </tr>
 </table>
 
+#### You can use any wallpaper of your choice (including your own) with any mode (light/dark). Animated wallpapers work too.
 
 <a id="keybindings"></a>
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=KEYBINDINGS&repeat=false" alt="KEYBINDINGS" />
@@ -321,7 +316,6 @@ Doing it by hand:
 ```shell
 cd ~/YOLO
 git pull
-git lfs pull
 ./install.sh -r          # restore files only, skips packages
 ```
 
@@ -350,34 +344,6 @@ Replace `RUN` with the ID the installer printed. For a broken login screen, swit
 
 PRs and issues are welcome, whether it is code, testing on different hardware, or docs.
 
-1. Fork, then branch from `main`.
-2. Install the `dev` tier for ShellCheck and StyLua.
-3. Test with `./install.sh --dry-run` and `--stage` before touching a real system.
-4. New file? Add it to `manifest.psv` under the right tier.
-5. Run `shellcheck` on shell scripts and `stylua` on Lua.
-6. In the PR, say what you changed and what hardware you tested on.
-
-<details>
-<summary><b>Repo layout</b></summary>
-
-```
-YOLO/
-├── install.sh        entry point
-├── manifest.psv      tier -> source -> destination
-├── lib/              installer helpers (deploy.py, pkg.sh, ...)
-├── hooks/            service enabling
-├── pkgs/             package lists per tier
-├── configs/          dotfiles -> ~/.config and ~/.local
-├── profiles/         hw-zenbook, touch, extra
-├── system/           SDDM theme, session entry, sudoers, libexec
-├── themes/           oledwall + animwall
-└── vendor/           SwayOSD and Circle Search sources
-```
-
-</details>
-
-
-
 
 ## Contributors
 
@@ -394,11 +360,11 @@ YOLO/
 YOLO is glued together from a lot of excellent projects.
 
 - [Hyprland](https://github.com/hyprwm/Hyprland), Hyprlock, hyprpm
+- [HyDE](https://github.com/hyde-project/hyde), aur update script + inspiration
 - [Hyprgrass](https://github.com/horriblename/hyprgrass) (Bumblebee-3 fork) and [Hyprspace](https://github.com/KZDKM/Hyprspace) (KZDKM)
 - [SwayOSD](https://github.com/ErikReider/SwayOSD) by Erik Reider (Bumblebee-3 fork, vendored)
 - [sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) by Keyitdev, built on [Sugar Dark](https://github.com/MarianArlt/sddm-sugar-dark) by MarianArlt
-- [Quickshell](https://quickshell.org), [Waybar](https://github.com/Alexays/Waybar), [Rofi](https://github.com/davatorium/rofi), [rofimoji](https://github.com/fdw/rofimoji), [SwayNC](https://github.com/ErikReider/SwayNotificationCenter), [awww](https://codeberg.org/LGFae/awww), [Kitty](https://github.com/kovidgoyal/kitty)
-- [cava](https://github.com/karlstav/cava) and its shaders, including work by rezky_nightky and ChunderFPV
+- [Quickshell](https://quickshell.org), [Waybar](https://github.com/Alexays/Waybar), [Rofi](https://github.com/davatorium/rofi), [rofimoji](https://github.com/fdw/rofimoji), [SwayNC](https://github.com/ErikReider/SwayNotificationCenter), [awww](https://codeberg.org/LGFae/awww), [Kitty](https://github.com/kovidgoyal/kitty), [cava](https://github.com/karlstav/cava)
 - [Memoria](https://github.com/Bumblebee-3/memoria) clipboard manager (Bumblebee-3)
 
 <br>

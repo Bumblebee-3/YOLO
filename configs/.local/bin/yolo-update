@@ -39,7 +39,6 @@ case ${1:-check} in
         [[ $(git rev-parse FETCH_HEAD) == "$revision" ]] || fail 'Main changed. Run yolo-update check again.'
         git merge-base --is-ancestor HEAD "$revision" || fail 'Local main has separate commits. Reconcile it before updating.'
         git merge --ff-only "$revision"
-        git lfs pull origin
         ./install.sh "${settings[@]:2}"
         notify-send --app-name=YOLO 'YOLO desktop updated' "Installed ${revision:0:8}."
         ;;
