@@ -43,9 +43,7 @@
 <div align="center">
 
 <img src="powerOptions.png" alt="Power menu" width="49%">
-&nbsp;
-<img src="../memoria-fastfetch.png" alt="Memoria and Fastfetch" width="49%">
 
-<sub><b>Power menu</b> &nbsp;&nbsp;·&nbsp;&nbsp; <b>Memoria &amp; system tools</b></sub>
+<sub><b>Power menu</b></sub>
 
 </div>
