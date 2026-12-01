@@ -64,7 +64,11 @@ overlay "$geom" 0 0
 
 n=1
 while :; do
-    wf-recorder -g "$geom" "${audio[@]}" -f "$parts/part-$n.mp4"
+    # wf-recorder 0.6 tags full range. Convert RGB to full-range YUV to match.
+    wf-recorder -g "$geom" "${audio[@]}" -c libx264 -x yuvj420p \
+        -F 'scale=in_range=pc:out_range=pc:out_color_matrix=bt709' \
+        -p 'x264-params=colorprim=bt709:transfer=iec61966-2-1:colormatrix=bt709' \
+        -f "$parts/part-$n.mp4"
     . "$state"
     [ "$want" = pause ] || break                        # stopped (or crashed)
     while [ "$want" = pause ]; do sleep 0.2; . "$state"; done
