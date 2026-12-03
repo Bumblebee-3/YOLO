@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
@@ -20,6 +21,11 @@ ShellRoot {
         // --------------------
 
         readonly property string user: Quickshell.env("USER")
+        readonly property string captureOutput: Quickshell.env("YOLO_POWER_CAPTURE_OUTPUT") || ""
+        readonly property bool captureMode: captureOutput !== ""
+        readonly property var captureScreen: Quickshell.screens.find(screen => screen.name === captureOutput)
+        property bool captureHolding: false
+        property bool captureBlack: false
         property int sel: 0
 
         // name, glyph (Nerd Font MD), command, needs hold, dangerous colour
@@ -33,10 +39,36 @@ ShellRoot {
         ]
 
         function run(i) {
+            if (captureMode) {
+                if (i === actions.length - 1) captureBlack = true;
+                return;
+            }
             Quickshell.execDetached(actions[i].cmd);
             Qt.quit();
         }
 
+        Binding {
+            target: win
+            property: "screen"
+            value: win.captureScreen ?? null
+            when: win.captureMode
+        }
+
+        IpcHandler {
+            target: "powerCapture"
+            function isBlack(): bool { return win.captureMode && win.captureBlack }
+        }
+
+        Timer {
+            interval: 1100
+            running: win.captureMode && win.visible && !!win.captureScreen
+            onTriggered: {
+                win.sel = win.actions.length - 1;
+                win.captureHolding = true;
+            }
+        }
+
+        visible: !captureMode || !!captureScreen
         anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
@@ -53,14 +85,15 @@ ShellRoot {
             Component.onCompleted: opacity = 1
             Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-            MouseArea { anchors.fill: parent; onClicked: Qt.quit() }
+            MouseArea { anchors.fill: parent; enabled: !win.captureMode; onClicked: Qt.quit() }
         }
 
         // keyboard: arrows move, Enter runs, Esc closes
         FocusScope {
             anchors.fill: parent
-            focus: true
+            focus: !win.captureMode
             Keys.onPressed: event => {
+                if (win.captureMode) return;
                 if (event.key === Qt.Key_Escape) Qt.quit();
                 else if (event.key === Qt.Key_Right) win.sel = (win.sel + 1) % win.actions.length;
                 else if (event.key === Qt.Key_Left) win.sel = (win.sel + win.actions.length - 1) % win.actions.length;
@@ -83,14 +116,16 @@ ShellRoot {
                     property real fill: 0
                     property real appear: 0
                     readonly property bool active: win.sel === index
+                    readonly property bool simulatedPress: win.captureHolding && index === win.actions.length - 1
                     readonly property color tint: act.red ? win.danger : pal.accent
 
                     width: win.cardW
                     height: win.cardH
                     opacity: appear
                     transform: Translate { y: (1 - card.appear) * 36 }
-                    scale: press.pressed ? 0.94 : (card.active ? 1.04 : 1.0)
+                    scale: press.pressed || simulatedPress ? 0.94 : (card.active ? 1.04 : 1.0)
                     Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+                    onSimulatedPressChanged: if (simulatedPress) fillUp.start()
 
                     // staggered entrance
                     SequentialAnimation {
@@ -178,6 +213,7 @@ ShellRoot {
 
                     MouseArea {
                         id: press
+                        enabled: !win.captureMode
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
@@ -210,6 +246,12 @@ ShellRoot {
             font.family: "Orbitron"; font.pixelSize: 10; font.bold: true
             font.letterSpacing: 1.2
             color: Qt.alpha(pal.overlayFg, 0.45)
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: "black"
+            visible: win.captureBlack
         }
     }
 }

@@ -2,3 +2,4 @@ local/*
 !local/.gitkeep
 __pycache__/
 tools/cs.sh
+tools/cs-touch.sh

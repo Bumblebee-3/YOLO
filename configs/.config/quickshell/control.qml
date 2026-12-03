@@ -298,10 +298,13 @@ spacing: 4 * panel.ui
 Button {
 id: header
 Layout.fillWidth: true; implicitHeight: 40 * panel.ui
+leftPadding: 12 * panel.ui
+rightPadding: 12 * panel.ui
 Accessible.name: row.title + " device"
 background: Card { radius: 15}
 onClicked: panel.picker = row.expanded ? "" : row.title
 contentItem: RowLayout {
+spacing: 8 * panel.ui
 Text { text: String.fromCodePoint(row.output ? 0xf04c3 : 0xf036c); color: panel.primary; font.family: panel.icons; font.pixelSize: 18 }
 Caption { text: row.title }
 Caption { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; text: row.node?.nickname || row.node?.description || "Unavailable" }

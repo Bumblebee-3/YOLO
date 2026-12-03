@@ -1,12 +1,12 @@
 <a id="top"></a>
 
-<p align="center">
+<a href="https://yolo-desktop.pages.dev/"><p align="center">
   <img
     src="assets/banner.png"
     alt="YOLO — Your Own Linux Overhaul"
     width="100%"
   />
-</p>
+</p></a>
 
 <div align="center">
 
@@ -55,6 +55,8 @@
 <br>
 
 **YOLO** (Your Own Linux Overhaul) is a wallpaper-driven Hyprland desktop for Arch. Pick a wallpaper, and the bar, launcher, terminal, notifications, lock screen, login screen, GTK/Qt apps and even Firefox all recolor to match.
+
+[Explore the interactive YOLO showcase](https://yolo-desktop.pages.dev/)
 
 <br>
 

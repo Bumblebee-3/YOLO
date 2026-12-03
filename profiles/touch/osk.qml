@@ -14,6 +14,18 @@ ShellRoot {
         function show(): void { win.shown = true }
         function hide(): void { win.shown = false }
         function isShown(): bool { return win.shown }
+        function captureShow(): bool {
+            if (!win.captureMode || !win.captureScreen) return false;
+            win.shown = true;
+            return true;
+        }
+        function captureTap(key: string): bool { return win.tapForCapture(key) }
+        function captureState(): string {
+            if (!win.captureMode || !win.captureScreen) return "unavailable";
+            if (!win.captureInputOk) return "failed";
+            if (win.captureKey || captureProcess.running) return "busy";
+            return "ready";
+        }
     }
 
     PanelWindow {
@@ -49,8 +61,19 @@ ShellRoot {
         readonly property int panelH: baseH + (showFunctions ? functionH + gap : 0)
         readonly property real keyH: (baseH - 2 * margin - 4 * gap - arrowExtra) / 5
         readonly property string userHome: Quickshell.env("HOME")
+        readonly property string captureOutput: Quickshell.env("YOLO_OSK_CAPTURE_OUTPUT") || ""
+        readonly property bool captureMode: captureOutput !== ""
+        readonly property var captureScreen: Quickshell.screens.find(screen => screen.name === captureOutput)
+        property var captureKey: null
+        property bool captureInputOk: true
 
-        visible: slide > 0.001
+        Binding {
+            target: win
+            property: "screen"
+            value: win.captureScreen ?? null
+            when: win.captureMode
+        }
+        visible: slide > 0.001 && (!captureMode || !!captureScreen)
         color: "transparent"
         anchors { left: true; right: true; bottom: true }
         implicitHeight: panelH
@@ -127,6 +150,42 @@ ShellRoot {
         }
         readonly property var rows: buildRows(fn)
 
+        // The recorder uses real key actions with a visible, fixed-length press.
+        function captureName(key) {
+            return key.t === "sup" || key.t === "hide" ? key.t : key.sym;
+        }
+        function tapForCapture(name) {
+            if (!captureMode || !captureScreen || !shown || !captureInputOk
+                    || captureKey || captureProcess.running || !/^([a-z]|sup|Return|hide)$/.test(name)) return false;
+            let key;
+            for (let row = 1; row < rows.length && !key; row++) {
+                key = rows[row].find(candidate => captureName(candidate) === name);
+            }
+            if (!key) return false;
+            captureKey = key;
+            releaseCaptureKey.restart();
+            if (name !== "hide") {
+                const command = press(key, true);
+                if (command) {
+                    captureProcess.command = command;
+                    captureProcess.running = true;
+                }
+            }
+            return true;
+        }
+        Timer {
+            id: releaseCaptureKey
+            interval: 130
+            onTriggered: {
+                if (win.captureKey?.t === "hide") win.press(win.captureKey, true);
+                win.captureKey = null;
+            }
+        }
+        Process {
+            id: captureProcess
+            onExited: (exitCode, exitStatus) => win.captureInputOk = exitCode === 0 && exitStatus === 0
+        }
+
         function isLetter(k) { return k.t === "char" && /^[a-z]$/.test(k.l); }
         function label(k) {
             if (k.t !== "char") return k.l;
@@ -193,7 +252,8 @@ ShellRoot {
             required property var k
             property bool compact: false
             readonly property bool isOn: win.active(k)
-            readonly property bool pressed: touch.active
+            readonly property bool pressed: touch.active || (win.captureKey !== null
+                && win.captureName(win.captureKey) === win.captureName(k))
             property var repeatCommand: null
             property bool repeatingCommand: false
             property bool cancelRepeat: false
@@ -270,6 +330,7 @@ ShellRoot {
             }
             PointHandler {
                 id: touch
+                enabled: !win.captureMode
                 onActiveChanged: {
                     if (active) {
                         // Capture the actual command before one-shot modifiers reset.
