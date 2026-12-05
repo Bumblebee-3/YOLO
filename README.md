@@ -87,6 +87,8 @@ cd ~/YOLO
 ./install.sh             # install core; append any optional tiers
 ```
 
+For a stable installation, choose a published version from [GitHub Releases](https://github.com/Bumblebee-3/YOLO/releases) and check out its tag with `git switch --detach vMAJOR.MINOR.PATCH` before running the installer. Replace the placeholder with the version you chose.
+
 By default, locally modified managed configs are preserved. Use `./install.sh --force` to overwrite them; replaced files are backed up first.
 
 Reboot, then pick **YOLO (Hyprland)** in SDDM.
@@ -161,7 +163,7 @@ QuickShell clock, System Core stats, Now Playing and a cava visualizer, all pale
 </td>
 <td align="center">
 <b>Update notifier</b><br><br>
-Checks GitHub every six hours and offers a one-click update in Kitty.
+Checks for published stable releases every six hours and lets you read the release notes in Kitty before installing.
 </td>
 </tr>
 </table>
@@ -345,17 +347,17 @@ Install the `touch` tier (`./install.sh touch`) to enable Hyprgrass touchscreen 
 <img src="https://readme-typing-svg.demolab.com?font=Fredoka&size=32&pause=1000&color=0DB2FF&vCenter=true&width=435&height=36&duration=1&lines=UPDATING&repeat=false" alt="UPDATING" />
 ---
 
-YOLO checks GitHub two minutes after the desktop starts its timer, then every six hours while the timer is active. Choose **Install update** to open Kitty and run the full installer with your registered tiers. For an immediate check, run `~/.local/bin/yolo-update check`.
+YOLO checks the latest published stable [GitHub Release](https://github.com/Bumblebee-3/YOLO/releases) two minutes after the desktop starts its timer, then every six hours. Choose **Review release** to see the version, publication date, and notes in Kitty. Confirm there to run the full installer for that release with your registered tiers and any personal overrides in `local/home/`. Release installs use a temporary checkout, so you can keep your regular checkout on `main` or a development branch.
 
-Doing it by hand:
+| Command | What it shows or does |
+|---|---|
+| `~/.local/bin/yolo-update status` | Show the installed version or development revision and registered tiers. |
+| `~/.local/bin/yolo-update check` | Check for a newer release and show the desktop notification. |
+| `~/.local/bin/yolo-update notes` | Read the latest published release notes in the terminal. |
+| `~/.local/bin/yolo-update review` | Review and optionally install the latest release from the terminal. |
 
-```shell
-cd ~/YOLO
-git pull --ff-only
-./install.sh -r          # core restore; append your optional tiers here too
-```
+If your installation predates release-based updates, install this updater once from a checkout that includes it using `./install.sh -r` with your existing tiers. Until you install a tagged release, `status` shows the development revision. The first release you install must contain the installed revision.
 
-Run a full `./install.sh` (without `-r`) whenever a package list changes. Use the same tiers you installed with.
 
 > [!IMPORTANT]
 > `--force` overwrites locally modified configs listed in `manifest.psv`. Every replaced file is backed up first to `~/.config/cfg_backups/RUN/` (user) or `/var/backups/yolo/RUN/` (system). Put permanent personal tweaks in `local/home/`, which wins on restore and is git-ignored.

@@ -1,60 +1,226 @@
-#!/usr/bin/env bash
-set -euo pipefail
-state=${XDG_STATE_HOME:-$HOME/.local/state}/yolo/update
-upstream=https://github.com/Bumblebee-3/YOLO.git
-fail() { printf 'YOLO update: %s\n' "$*" >&2; exit 1; }
-[[ -r $state ]] || fail 'Run install.sh from your YOLO Git clone to register this desktop.'
-mapfile -t settings < "$state"
-(( ${#settings[@]} >= 3 )) || fail 'Incomplete installation record. Rerun install.sh with your tiers.'
-repo=${settings[0]}
-installed=${settings[1]}
-[[ $repo == /* && $installed =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid installation record.'
-for tier in "${settings[@]:2}"; do
-    case $tier in
-        core|touch|extra|dev|magicPods|hw-zenbook|lower-ram-usage) ;;
-        *) fail "Unknown registered tier: $tier" ;;
-    esac
-done
-cd -- "$repo"
-case "$(git remote get-url origin)" in
-    https://github.com/Bumblebee-3/YOLO|https://github.com/Bumblebee-3/YOLO.git|git@github.com:Bumblebee-3/YOLO.git) ;;
-    *) fail 'Expected origin to point to Bumblebee-3/YOLO.' ;;
-esac
+#!/usr/bin/env python3
+"""Check and install published YOLO releases."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
-case ${1:-check} in
-    check)
-        export GIT_TERMINAL_PROMPT=0
-        line=$(timeout 90s git ls-remote --exit-code "$upstream" refs/heads/main)
-        revision=${line%%[[:space:]]*}
-        [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail 'Unexpected GitHub revision.'
-        [[ $revision != "$installed" ]] || exit 0
-        if git merge-base --is-ancestor "$revision" "$installed" 2>/dev/null; then exit 0; fi
-        action=$(timeout 1h notify-send --app-name=YOLO --expire-time=3600000 --action=install='Install update' \
-            'YOLO desktop update available' "Install main at ${revision:0:8}?") || {
-            result=$?
-            [[ $result == 124 ]] && exit 0
-            exit "$result"
-        }
-        if [[ $action == install ]]; then
-            exec systemd-run --user --collect --service-type=exec -- \
-                kitty --hold --title 'YOLO update' "$HOME/.local/bin/yolo-update" install "$revision"
-        fi
-        ;;
-    install)
-        revision=${2:-}
-        [[ $revision =~ ^[0-9a-f]{40}$ ]] || fail 'Missing notification revision.'
-        [[ $revision != "$installed" ]] || exit 0
-        exec 8<"$repo"
-        flock -n 8 || fail 'Another update is running.'
-        [[ $(git branch --show-current) == main ]] || fail 'Switch your YOLO checkout to main.'
-        [[ -z $(git status --porcelain) ]] || fail 'Save or stash checkout changes, then check again.'
-        git fetch "$upstream" refs/heads/main
-        [[ $(git rev-parse FETCH_HEAD) == "$revision" ]] || fail 'Main changed. Run yolo-update check again.'
-        git merge-base --is-ancestor HEAD "$revision" || fail 'Local main has separate commits. Reconcile it before updating.'
-        git merge-base --is-ancestor "$installed" "$revision" || fail 'GitHub history diverged from your installed revision.'
-        git merge --ff-only "$revision"
-        ./install.sh "${settings[@]:2}"
-        notify-send --app-name=YOLO 'YOLO desktop updated' "Installed ${revision:0:8}."
-        ;;
-    *) fail 'Usage: yolo-update check' ;;
-esac
+UPSTREAM = "https://github.com/Bumblebee-3/YOLO.git"
+RELEASES = "https://github.com/Bumblebee-3/YOLO/releases"
+LATEST = "https://api.github.com/repos/Bumblebee-3/YOLO/releases/latest"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "yolo/update"
+TIERS = {"core", "dev", "extra", "touch", "hw-zenbook", "magicPods", "lower-ram-usage"}
+TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+SHA = re.compile(r"[a-f0-9]{40}")
+
+
+class UpdateError(Exception):
+    pass
+
+
+def version(tag):
+    match = TAG.fullmatch(tag)
+    if match is None:
+        raise UpdateError(f"Expected a stable version tag (vMAJOR.MINOR.PATCH): {tag!r}")
+    return tuple(map(int, match.groups()))
+
+
+def registration():
+    try:
+        repo, revision, *entries = STATE.read_text().splitlines()
+    except (FileNotFoundError, ValueError):
+        raise UpdateError("Run install.sh from your YOLO Git checkout to register this desktop.") from None
+    tag = ""
+    if entries and entries[-1].startswith("release="):
+        tag = entries.pop().removeprefix("release=")
+        version(tag)
+    if not Path(repo).is_absolute() or not SHA.fullmatch(revision) or not entries or set(entries) - TIERS:
+        raise UpdateError("Invalid installation record. Rerun install.sh with your tiers.")
+    return Path(repo), revision, entries, tag
+
+
+def git(repo, *args, check=True, quiet=False, timeout=None):
+    return subprocess.run(
+        ["git", "-C", repo, *args], text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL if quiet else None, check=check, timeout=timeout,
+        env=dict(os.environ, GIT_TERMINAL_PROMPT="0"),
+    )
+
+
+def verify_checkout(repo):
+    if not repo.is_dir():
+        raise UpdateError(f"Registered checkout is missing: {repo}")
+    verify = git(repo, "rev-parse", "--show-toplevel", check=False, quiet=True)
+    if verify.returncode or Path(verify.stdout.strip()).resolve() != repo.resolve():
+        raise UpdateError(f"Registered path is not a Git checkout: {repo}")
+    origin = git(repo, "remote", "get-url", "origin", check=False, quiet=True).stdout.strip()
+    if origin not in {UPSTREAM, UPSTREAM.removesuffix(".git"), "git@github.com:Bumblebee-3/YOLO.git"}:
+        raise UpdateError("Expected origin to point to Bumblebee-3/YOLO.")
+
+
+def latest_release():
+    request = Request(LATEST, headers={"Accept": "application/vnd.github+json", "User-Agent": "YOLO-desktop"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            release = json.load(response)
+    except HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+    if release["draft"] or release["prerelease"]:
+        return None
+    version(release["tag_name"])
+    return release
+
+
+def release_commit(repo, tag):
+    ref = f"refs/tags/{tag}"
+    output = git(repo, "ls-remote", "--exit-code", UPSTREAM, ref, ref + "^{}", timeout=40).stdout
+    refs = dict(line.split("\t", 1)[::-1] for line in output.splitlines())
+    commit = refs.get(ref + "^{}", refs.get(ref, ""))
+    if not SHA.fullmatch(commit):
+        raise UpdateError(f"Could not resolve published release tag {tag}.")
+    return commit
+
+
+def show_notes(release):
+    tag = release["tag_name"]
+    # Filter escape sequences and other controls from GitHub-authored terminal text.
+    body = release["body"] or "This release has no published notes."
+    body = "".join(char for char in body if char in "\n\t" or char.isprintable())
+    print(f"YOLO {tag} · published {release['published_at'][:10]}")
+    print(f"{RELEASES}/tag/{tag}\n\n{body}\n")
+
+
+def is_ancestor(repo, old, new):
+    return git(repo, "merge-base", "--is-ancestor", old, new, check=False, quiet=True).returncode == 0
+
+
+def is_update(repo, installed, installed_tag, tag, commit):
+    if installed_tag and version(tag) <= version(installed_tag):
+        return False
+    return commit == installed or not is_ancestor(repo, commit, installed)
+
+
+def check_update(repo, installed, installed_tag):
+    release = latest_release()
+    if not release:
+        return
+    tag = release["tag_name"]
+    if installed_tag and version(tag) <= version(installed_tag):
+        return
+    commit = release_commit(repo, tag)
+    if not is_update(repo, installed, installed_tag, tag, commit):
+        return
+    try:
+        notification = subprocess.run([
+            "notify-send", "--app-name=YOLO", "--expire-time=3600000",
+            "--action=review=Review release", f"YOLO {tag} is available",
+            "View release notes and choose whether to install.",
+        ], capture_output=True, text=True, check=True, timeout=3600)
+    except subprocess.TimeoutExpired:
+        return
+    if notification.stdout.strip() == "review":
+        subprocess.run([
+            "systemd-run", "--user", "--collect", "--service-type=exec", "--",
+            "kitty", "--hold", "--title", f"YOLO {tag}", Path(__file__).absolute(), "review", tag, commit,
+        ], check=True)
+
+
+def review(tag, commit):
+    repo, installed, tiers, installed_tag = registration()
+    verify_checkout(repo)
+    release = latest_release()
+    if not release:
+        raise UpdateError("No stable YOLO release is published.")
+    published_tag = release["tag_name"]
+    if tag is not None and tag != published_tag:
+        raise UpdateError("The published release changed. Run yolo-update check again.")
+    published_commit = release_commit(repo, published_tag)
+    if commit is not None and commit != published_commit:
+        raise UpdateError("The published release changed. Run yolo-update check again.")
+    tag, commit = published_tag, published_commit
+    if not is_update(repo, installed, installed_tag, tag, commit):
+        raise UpdateError("This release is already installed or older than your installation.")
+    show_notes(release)
+    print(f"Installed version: {installed_tag or installed[:8]}")
+    print(f"Package tiers: {', '.join(tiers)}")
+    if input(f"Install YOLO {tag}? [y/N] ").strip().lower() not in {"y", "yes"}:
+        return
+    with STATE.with_name("update.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise UpdateError("Another update is running.") from None
+        previous_state = hashlib.sha256(STATE.read_bytes()).hexdigest()
+        if registration() != (repo, installed, tiers, installed_tag):
+            raise UpdateError("The installation changed. Run yolo-update check again.")
+        install_release(repo, installed, tiers, tag, commit, previous_state)
+
+
+def install_release(repo, installed, tiers, tag, commit, previous_state):
+    git(repo, "fetch", "--no-tags", UPSTREAM, f"refs/tags/{tag}")
+    fetched = git(repo, "rev-parse", "FETCH_HEAD^{commit}").stdout.strip()
+    release = latest_release()
+    if fetched != commit or not release or release["tag_name"] != tag or release_commit(repo, tag) != commit:
+        raise UpdateError("The published release changed. Run yolo-update check again.")
+    if not is_ancestor(repo, installed, commit):
+        raise UpdateError("The release does not contain your installed revision. Use a release that includes it.")
+    with tempfile.TemporaryDirectory(prefix="yolo-release-") as temp:
+        worktree = Path(temp) / "source"
+        git(repo, "worktree", "add", "--detach", worktree, commit)
+        try:
+            (repo / "local").mkdir(exist_ok=True)
+            (worktree / "local").symlink_to(repo / "local", target_is_directory=True)
+            env = dict(os.environ, YOLO_UPDATE_REPO=str(repo), YOLO_UPDATE_TAG=tag, YOLO_UPDATE_STATE=previous_state)
+            subprocess.run(["bash", "./install.sh", *tiers], cwd=worktree, env=env, check=True)
+            registered_repo, registered_commit, _, registered_tag = registration()
+            if (registered_repo, registered_commit, registered_tag) != (repo, commit, tag):
+                raise UpdateError("The release installer did not register the new version.")
+        finally:
+            git(repo, "worktree", "remove", "--force", worktree)
+    print(f"Installed YOLO {tag}.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command")
+    for command in ("check", "status", "notes"):
+        commands.add_parser(command)
+    review_command = commands.add_parser("review")
+    review_command.add_argument("tag", nargs="?")
+    review_command.add_argument("commit", nargs="?")
+    args = parser.parse_args()
+    if args.command == "notes":
+        release = latest_release()
+        if release:
+            show_notes(release)
+        else:
+            print("No stable YOLO release is published.")
+    elif args.command == "review":
+        review(args.tag, args.commit)
+    elif args.command == "status":
+        _, installed, tiers, tag = registration()
+        print(f"YOLO {tag or 'development'} ({installed[:8]})")
+        print(f"Package tiers: {', '.join(tiers)}")
+    else:
+        repo, installed, _, tag = registration()
+        verify_checkout(repo)
+        check_update(repo, installed, tag)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except EOFError:
+        sys.exit("YOLO update: Installation requires interactive confirmation.")
+    except (UpdateError, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        sys.exit(f"YOLO update: {error}")

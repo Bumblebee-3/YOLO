@@ -25,11 +25,28 @@ cleanup_builds() {
     [[ -z $magicpods_build ]] || rm -rf -- "$magicpods_build"
 }
 trap cleanup_builds EXIT
+installed_revision='' release_tag=''
+registration_repo=${YOLO_UPDATE_REPO:-$repo}
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/yolo
 if (( ! plan )) && [[ -z $stage ]]; then
     (( EUID != 0 )) || die 'Run as the target desktop user with sudo access'
     [[ -f /etc/arch-release ]] || die 'YOLO targets Arch Linux'
     exec 9<"$HOME"
     flock -n 9 || die 'Another YOLO installation for this user is running'
+    if [[ -e $repo/.git ]]; then
+        installed_revision=$(git -C "$repo" rev-parse --verify HEAD) || die 'Use a valid YOLO Git checkout.'
+        if [[ -n ${YOLO_UPDATE_REPO:-} ]]; then
+            previous_state=$(sha256sum < "$state_dir/update")
+            [[ ${previous_state%% *} == "${YOLO_UPDATE_STATE:-}" ]] ||
+                die 'The registered installation changed. Check for updates again.'
+            release_tag=${YOLO_UPDATE_TAG:-}
+            [[ $release_tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] ||
+                die 'Invalid release version.'
+        elif ! git -C "$repo" symbolic-ref -q HEAD >/dev/null; then
+            release_tag=$(git -C "$repo" tag --points-at "$installed_revision" --sort=-version:refname |
+                awk '/^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ && !seen++ { print }')
+        fi
+    fi
 fi
 if (( ! restore_only )); then install_packages; fi
 if (( ! restore_only )); then
@@ -69,13 +86,13 @@ if [[ -n $battery_build ]] && cmp -s "$module/libtahoebattery.so" "$battery_buil
     printf '%s\n' "$battery_key" > "$battery_stamp"
 fi
 run_hooks
-if (( ! plan )) && [[ -z $stage && -e $repo/.git ]]; then
-    state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/yolo
+if [[ -n $installed_revision ]]; then
     mkdir -p "$state_dir"
     state_tmp=$(mktemp "$state_dir/update.XXXXXX")
     {
-        printf '%s\n' "$repo" "$(git -C "$repo" rev-parse HEAD)"
-        { printf '%s\n' "${tiers[@]}"; if [[ -f $state_dir/update ]]; then sed '1,2d; /^lower-ram-usage$/d' "$state_dir/update"; fi; } | sort -u
+        printf '%s\n' "$registration_repo" "$installed_revision"
+        { printf '%s\n' "${tiers[@]}"; if [[ -f $state_dir/update ]]; then sed '1,2d; /^lower-ram-usage$/d; /^release=/d' "$state_dir/update"; fi; } | sort -u
+        if [[ -n $release_tag ]]; then printf 'release=%s\n' "$release_tag"; fi
     } > "$state_tmp"
     mv -f "$state_tmp" "$state_dir/update"
     if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
