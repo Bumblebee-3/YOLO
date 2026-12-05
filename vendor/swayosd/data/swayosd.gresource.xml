@@ -30,5 +30,51 @@
     <file>icons/scalable/status/keyboard-brightness-high-symbolic.svg</file>
     <file>icons/scalable/status/keyboard-brightness-medium-symbolic.svg</file>
     <file>icons/scalable/status/keyboard-brightness-off-symbolic.svg</file>
+
+    <file alias="macos/volume/muted.png">../icons/volume/muted.png</file>
+    <file alias="macos/volume/vol-0.png">../icons/volume/vol-0.png</file>
+    <file alias="macos/volume/vol-10.png">../icons/volume/vol-10.png</file>
+    <file alias="macos/volume/vol-100.png">../icons/volume/vol-100.png</file>
+    <file alias="macos/volume/vol-125.png">../icons/volume/vol-125.png</file>
+    <file alias="macos/volume/vol-15.png">../icons/volume/vol-15.png</file>
+    <file alias="macos/volume/vol-150.png">../icons/volume/vol-150.png</file>
+    <file alias="macos/volume/vol-20.png">../icons/volume/vol-20.png</file>
+    <file alias="macos/volume/vol-25.png">../icons/volume/vol-25.png</file>
+    <file alias="macos/volume/vol-30.png">../icons/volume/vol-30.png</file>
+    <file alias="macos/volume/vol-35.png">../icons/volume/vol-35.png</file>
+    <file alias="macos/volume/vol-40.png">../icons/volume/vol-40.png</file>
+    <file alias="macos/volume/vol-45.png">../icons/volume/vol-45.png</file>
+    <file alias="macos/volume/vol-5.png">../icons/volume/vol-5.png</file>
+    <file alias="macos/volume/vol-50.png">../icons/volume/vol-50.png</file>
+    <file alias="macos/volume/vol-55.png">../icons/volume/vol-55.png</file>
+    <file alias="macos/volume/vol-60.png">../icons/volume/vol-60.png</file>
+    <file alias="macos/volume/vol-65.png">../icons/volume/vol-65.png</file>
+    <file alias="macos/volume/vol-70.png">../icons/volume/vol-70.png</file>
+    <file alias="macos/volume/vol-75.png">../icons/volume/vol-75.png</file>
+    <file alias="macos/volume/vol-80.png">../icons/volume/vol-80.png</file>
+    <file alias="macos/volume/vol-85.png">../icons/volume/vol-85.png</file>
+    <file alias="macos/volume/vol-90.png">../icons/volume/vol-90.png</file>
+    <file alias="macos/volume/vol-95.png">../icons/volume/vol-95.png</file>
+    <file alias="macos/brightness/br-0.png">../icons/brightness/br-0.png</file>
+    <file alias="macos/brightness/br-10.png">../icons/brightness/br-10.png</file>
+    <file alias="macos/brightness/br-100.png">../icons/brightness/br-100.png</file>
+    <file alias="macos/brightness/br-15.png">../icons/brightness/br-15.png</file>
+    <file alias="macos/brightness/br-20.png">../icons/brightness/br-20.png</file>
+    <file alias="macos/brightness/br-25.png">../icons/brightness/br-25.png</file>
+    <file alias="macos/brightness/br-30.png">../icons/brightness/br-30.png</file>
+    <file alias="macos/brightness/br-35.png">../icons/brightness/br-35.png</file>
+    <file alias="macos/brightness/br-40.png">../icons/brightness/br-40.png</file>
+    <file alias="macos/brightness/br-45.png">../icons/brightness/br-45.png</file>
+    <file alias="macos/brightness/br-5.png">../icons/brightness/br-5.png</file>
+    <file alias="macos/brightness/br-50.png">../icons/brightness/br-50.png</file>
+    <file alias="macos/brightness/br-55.png">../icons/brightness/br-55.png</file>
+    <file alias="macos/brightness/br-60.png">../icons/brightness/br-60.png</file>
+    <file alias="macos/brightness/br-65.png">../icons/brightness/br-65.png</file>
+    <file alias="macos/brightness/br-70.png">../icons/brightness/br-70.png</file>
+    <file alias="macos/brightness/br-75.png">../icons/brightness/br-75.png</file>
+    <file alias="macos/brightness/br-80.png">../icons/brightness/br-80.png</file>
+    <file alias="macos/brightness/br-85.png">../icons/brightness/br-85.png</file>
+    <file alias="macos/brightness/br-90.png">../icons/brightness/br-90.png</file>
+    <file alias="macos/brightness/br-95.png">../icons/brightness/br-95.png</file>
   </gresource>
 </gresources>

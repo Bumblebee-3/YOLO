@@ -23,24 +23,19 @@ use gtk_layer_shell::LayerShell;
 const ICON_SIZE: i32 = 32;
 const MACOS_WINDOW_SIZE: i32 = 150;
 const MACOS_ICON_SIZE: i32 = 100;
-fn icons_dir() -> std::path::PathBuf {
-	std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("icons")
-}
 fn round_to_step(value: f64, step: f64, min: f64, max: f64) -> u32 {
 	(((value / step).round() * step).clamp(min, max)) as u32
 }
-fn build_macos_icon_from_path(path: &std::path::Path) -> gtk::Image {
-	let img = gtk::Image::from_file(path);
+fn build_macos_icon(name: &str) -> gtk::Image {
+	let img = gtk::Image::from_resource(&format!("{}/macos/{}", crate::GRESOURCE_BASE_PATH, name));
 	img.set_pixel_size(MACOS_ICON_SIZE);
 	img
 }
-fn resolve_macos_volume_icon(device: &DeviceInfo) -> Option<gtk::Image> {
-	let base = icons_dir().join("volume");
+fn resolve_macos_volume_icon(device: &DeviceInfo) -> gtk::Image {
 	// Muted or zero volume -> muted icon
 	let vol = volume_to_f64(&device.volume.avg());
 	if device.mute || vol == 0.0 {
-		let p = base.join("muted.png");
-		return Some(build_macos_icon_from_path(&p));
+		return build_macos_icon("volume/muted.png");
 	}
 
 	// Round to nearest 5 and cap to 150
@@ -55,18 +50,11 @@ fn resolve_macos_volume_icon(device: &DeviceInfo) -> Option<gtk::Image> {
 	} else {
 		150
 	};
-	let p = base.join(format!("vol-{}.png", mapped));
-	Some(build_macos_icon_from_path(&p))
+	build_macos_icon(&format!("volume/vol-{}.png", mapped))
 }
-fn resolve_macos_brightness_icon(percent: f64) -> Option<gtk::Image> {
-	let base = icons_dir().join("brightness");
+fn resolve_macos_brightness_icon(percent: f64) -> gtk::Image {
 	let v = round_to_step(percent, 5.0, 0.0, 100.0);
-	let p_svg = base.join(format!("brightness-{}.svg", v));
-	if p_svg.exists() {
-		return Some(build_macos_icon_from_path(&p_svg));
-	}
-	let p_png = base.join(format!("br-{}.png", v));
-	Some(build_macos_icon_from_path(&p_png))
+	build_macos_icon(&format!("brightness/br-{}.png", v))
 }
 
 /// A window that our application can open that contains the main project view.
@@ -179,9 +167,7 @@ impl SwayosdWindow {
 
 		match get_theme() {
 			crate::config::Theme::MacOS => {
-				if let Some(icon) = resolve_macos_volume_icon(device) {
-					self.container.append(&icon);
-				}
+				self.container.append(&resolve_macos_volume_icon(device));
 			}
 			_ => {
 				let volume = volume_to_f64(&device.volume.avg());
@@ -230,9 +216,7 @@ impl SwayosdWindow {
 				let brightness = brightness_backend.get_current() as f64;
 				let max = brightness_backend.get_max() as f64;
 				let percent = (brightness / max * 100.).clamp(0.0, 100.0);
-				if let Some(icon) = resolve_macos_brightness_icon(percent) {
-					self.container.append(&icon);
-				}
+				self.container.append(&resolve_macos_brightness_icon(percent));
 			}
 			_ => {
 				let icon_name = "display-brightness-symbolic";
