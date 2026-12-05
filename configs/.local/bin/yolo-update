@@ -178,8 +178,14 @@ def install_release(repo, installed, tiers, tag, commit, previous_state):
         worktree = Path(temp) / "source"
         git(repo, "worktree", "add", "--detach", worktree, commit)
         try:
-            (repo / "local").mkdir(exist_ok=True)
-            (worktree / "local").symlink_to(repo / "local", target_is_directory=True)
+            local = repo / "local"
+            release_local = worktree / "local"
+            release_local.mkdir(exist_ok=True)
+            cache = local / "circle-build"
+            cache.mkdir(parents=True, exist_ok=True)
+            (release_local / "circle-build").symlink_to(cache, target_is_directory=True)
+            if (local / "home").is_dir():
+                (release_local / "home").symlink_to(local / "home", target_is_directory=True)
             env = dict(os.environ, YOLO_UPDATE_REPO=str(repo), YOLO_UPDATE_TAG=tag, YOLO_UPDATE_STATE=previous_state)
             subprocess.run(["bash", "./install.sh", *tiers], cwd=worktree, env=env, check=True)
             registered_repo, registered_commit, _, registered_tag = registration()
